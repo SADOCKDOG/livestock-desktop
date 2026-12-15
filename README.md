@@ -267,3 +267,9 @@ global obsoleta. Se resolvió borrando las cachés (`%LOCALAPPDATA%/Cypress`,
 `%APPDATA%/Cypress`), `node_modules` y `package-lock.json`, fijando
 `cypress@13.17.0` como dependencia de desarrollo y migrando la configuración a
 `defineConfig` con `supportFile: false`.
+
+## Maestro primero
+
+Todo desarrollo entra antes en LIVESTOCK-MANAGER y de ahí pasa a Desktop. El sync no copia los archivos propios de la piel ERP, así que al terminar ejecuta `scripts/paridad-maestro.cjs`: compara esos archivos función a función y detiene el empaquetado si hay diferencias sin revisar en cualquiera de los dos sentidos.
+
+Si una diferencia es propia de Windows o de la piel, se da por revisada con `node scripts/paridad-maestro.cjs <ruta-maestro> --aceptar "motivo"` y queda anotada en `scripts/paridad-maestro.json`.

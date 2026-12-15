@@ -1,5 +1,5 @@
 /**
- * Livestock Manager - ManualesView v1.2.0 (desktop)
+ * Livestock Manager - ManualesView v1.3.0 (desktop)
  *
  * Manuales embebido: al entrar en la sección se abre directamente el
  * "Manual de Usuario General" (manual/index.html), que ya contiene el
@@ -29,10 +29,21 @@ const ManualesView = {
             <span style="color:var(--c-purple); margin-right:6px; display:inline-flex; vertical-align:middle;">${Icons.libro()}</span>
             ${titulo || 'Manual'}
           </h2>
+          <button class="btn btn--inline btn-sm" style="margin-left:auto;" onclick="ManualesView._exportarActual()">${Icons.exportar()} PDF</button>
         </div>
         <iframe id="manual-frame" class="manual-frame" src="${archivo}"
                 onerror="this.parentElement.innerHTML='<div class=\\'manual-frame-error\\'>Error al cargar el manual.</div>'"></iframe>
       </div>`;
+  },
+
+  /** Exporta el manual que se está leyendo: dentro del iframe se navega entre ellos. */
+  async _exportarActual() {
+    const doc = document.getElementById('manual-frame')?.contentDocument;
+    if (!doc) return App.toastError('Abre un manual antes de exportarlo.');
+    // «Comercialización — Manual LIVESTOCK MANAGER v4.10.4» → «Comercialización».
+    const archivo = doc.location.pathname.split('/').pop();
+    const titulo = archivo === 'index.html' ? '' : doc.title.split(/ [—·] /)[0].trim();
+    await ManualPDF.exportar('manual/' + archivo, titulo || 'Manual de Usuario General');
   },
 };
 

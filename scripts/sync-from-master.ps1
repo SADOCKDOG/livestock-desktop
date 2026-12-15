@@ -155,7 +155,7 @@ $preservedList = @(
     # 'js\services\support-api.js',    # UNIFICADO en el maestro (PR #179): estados vistos por ticket (marcarEstadoVisto/tieneEstadoNuevo)
     # 'js\views\explotacion-view.js',  # UNIFICADO en el maestro (PR #179): GastosView.render(options) + enlaces #/informes?cat=…
     # 'js\views\importar-zonas-view.js', # UNIFICADO en el maestro (PR #178): botón «Manual Exportación PDF SIGPAC» en lugar de la guía rápida; la razón del preserve (_actualizarBotonGuardar sin omitidas) ya estaba en ambos
-    'js\views\rebanos-view.js',      # zonaId numérico coherente con zonaActual (solo desktop) + huecos de acciones
+    # 'js\views\rebanos-view.js',    # UNIFICADA: idéntica en los dos repos (16 dic 2026). Antes: zonaId numérico coherente con zonaActual (solo desktop) + huecos de acciones
     # 'js\views\animales-view.js',     # UNIFICADA en el maestro (fase 3 lote 9): cromo ERP neutro + erp-action-group (CTA cabecera movida) + toggle Tarjetas/Tabla + tabla ErpDataTable; nav móvil preservada (sin fab-container, usa CTA cabecera)
     # 'js\views\compradores-view.js', # UNIFICADA en el maestro (fase 3 lote 17): cromo ERP (erp-action-group + toggle Tarjetas/Tabla + tabla ErpDataTable solo módulo compradores); dualidad compradores/contratos intacta; FAB local de compradores eliminado (erp-solo-movil)
     # 'js\views\proveedores-view.js',     # UNIFICADA en el maestro (fase 3 lote 8): cromo ERP neutro + erp-action-group + toggle Tarjetas/Tabla + tabla ErpDataTable + fix _setVistaModo render lista en cards; FAB móvil eliminado (CTA duplicado en erp-action-group)
@@ -311,6 +311,12 @@ function Sync-Frontend($origen) {
                 Write-Host "Synced: $item"
             }
         }
+    }
+
+    # Los archivos propios no se copian: sin esto, un desarrollo hecho en un solo lado pasaba inadvertido.
+    & node (Join-Path $PSScriptRoot 'paridad-maestro.cjs') $origen
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Hay diferencias con el maestro sin revisar. El frontend se ha sincronizado, pero no se debe empaquetar.'
     }
 }
 
