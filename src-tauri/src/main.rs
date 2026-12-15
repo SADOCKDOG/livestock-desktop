@@ -60,6 +60,17 @@ async fn comprar_complemento(ventana: tauri::Window, store_id: String) -> Result
 #[cfg(windows)]
 const URL_VERSION_ANTERIOR: &str = "https://sadockdog.github.io/livestock-pwa-msix/?trasladar=1";
 
+/// Edge estable, donde la Store instalaba la PWA. `start msedge` no sirve: si el
+/// equipo tiene tambien Edge Beta o Dev puede abrir ese, que guarda sus datos aparte.
+#[cfg(windows)]
+fn edge_estable() -> Option<std::path::PathBuf> {
+    ["ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .map(|base| std::path::PathBuf::from(base).join(r"Microsoft\Edge\Application\msedge.exe"))
+        .find(|ruta| ruta.is_file())
+}
+
 /// Abre la version anterior en Microsoft Edge para que el usuario descargue su copia.
 ///
 /// La PWA de la Store guardaba los datos en el perfil «Default» de Edge, asi que
@@ -68,19 +79,13 @@ const URL_VERSION_ANTERIOR: &str = "https://sadockdog.github.io/livestock-pwa-ms
 fn abrir_version_anterior() -> Result<(), String> {
     #[cfg(windows)]
     {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        // `start` localiza Edge por el registro (App Paths); no suele estar en el PATH.
-        let estado = std::process::Command::new("cmd")
-            .args(["/C", "start", "", "msedge", "--profile-directory=Default", URL_VERSION_ANTERIOR])
-            .creation_flags(CREATE_NO_WINDOW)
-            .status()
-            .map_err(|e| format!("No se pudo abrir Microsoft Edge: {e}"))?;
-        if estado.success() {
-            Ok(())
-        } else {
-            Err("No se encontro Microsoft Edge".into())
-        }
+        let edge = edge_estable().ok_or("No se encontro Microsoft Edge")?;
+        // Sin esperar: Edge puede seguir abierto mucho despues.
+        std::process::Command::new(edge)
+            .args(["--profile-directory=Default", URL_VERSION_ANTERIOR])
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("No se pudo abrir Microsoft Edge: {e}"))
     }
     #[cfg(not(windows))]
     Err("Solo disponible en Windows".into())
