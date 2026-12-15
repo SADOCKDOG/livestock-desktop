@@ -1,4 +1,4 @@
-const CACHE_NAME = 'corcho-v6.99';
+const CACHE_NAME = 'corcho-v7.00';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const ASSETS = [
   './js/services/export-service.js',
   './js/services/pdf-service.js',
   './js/services/document-viewer.js',
+  './js/services/manual-pdf.js',
   './js/services/support-transporte.js',
   './js/services/support-api.js',
   './js/services/avisos-soporte.js',
