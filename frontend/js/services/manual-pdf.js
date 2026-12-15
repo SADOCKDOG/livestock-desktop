@@ -157,7 +157,7 @@ const ManualPDF = {
         image:        { type: 'jpeg', quality: 0.92 },
         html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: ManualPDF.ANCHO },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak:    { mode: ['css', 'legacy'], avoid: ['.screenshot-placeholder', 'figure', '.module-card', 'li', 'tr', 'h1', 'h2', 'h3'] }
+        pagebreak:    { mode: ['css', 'legacy'], avoid: ['.screenshot-placeholder', 'figure', 'li', 'tr', 'h1', 'h2', 'h3'] }
       };
 
       // Las opciones se recrean dentro del marco: html2pdf comprueba `instanceof Array` con su propio Array.
