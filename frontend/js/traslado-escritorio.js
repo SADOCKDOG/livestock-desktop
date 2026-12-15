@@ -107,16 +107,16 @@
       '<p class="text-gray mb-15">La versión anterior guardaba tus datos en Microsoft Edge. No se han borrado: hay que traerlos una sola vez.</p>' +
       '<ol class="mb-15" style="padding-left:20px;line-height:1.6">' +
       '<li class="mb-15"><strong>Abre la versión anterior.</strong> Se abrirá Microsoft Edge.<br>' +
-      '<button type="button" class="btn-carga mt-5" id="btn-traslado-abrir">Abrir la versión anterior</button></li>' +
+      '<button type="button" class="btn-carga mt-5" style="color:#141414" id="btn-traslado-abrir">Abrir la versión anterior</button></li>' +
       '<li class="mb-15"><strong>Descarga la copia.</strong> En esa ventana, pulsa «Descargar copia». El archivo quedará en tu carpeta Descargas.</li>' +
       '<li><strong>Elige aquí ese archivo.</strong> Se llama «livestock_backup» seguido de la fecha.<br>' +
       '<input type="file" id="traslado-archivo" accept=".json" class="d-none">' +
-      '<button type="button" class="btn-carga mt-5" id="btn-traslado-elegir">Elegir la copia</button></li>' +
+      '<button type="button" class="btn-carga mt-5" style="color:#141414" id="btn-traslado-elegir">Elegir la copia</button></li>' +
       '</ol>' +
       '<p id="traslado-estado" role="status" class="mb-15"></p>' +
       '<div class="asistente-botones">' +
-      '<button type="button" class="btn-carga" id="btn-traslado-traer" disabled>Traer estos datos</button>' +
-      '<button type="button" class="btn btn-sm btn-secondary" id="btn-traslado-volver">Volver</button>' +
+      '<button type="button" class="btn-carga" style="color:#141414" id="btn-traslado-traer" disabled>Traer estos datos</button>' +
+      '<button type="button" class="btn btn-sm btn-secondary" style="color:#f5f5f5" id="btn-traslado-volver">Volver</button>' +
       '</div></div>');
 
     var seccion = contenedor.querySelector('#asistente-traslado');
