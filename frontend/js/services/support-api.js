@@ -17,6 +17,88 @@
   var BASE = ('SUPPORT_API_BASE' in window ? window.SUPPORT_API_BASE : 'https://livestock-manager-support-api-production.livestock-desktop.workers.dev');
 
   var CLAVE_SESION = 'livestock_support_session';
+  // Se lee del HTML aunque falte el adaptador: QA no debe recuperar la sesión web ni caer a fetch.
+  var oauthNativo = window.document?.documentElement?.dataset.soporteTransporte === 'oauth-nativo';
+  var estadoQa = { access: 'ausente', sesionSoporte: false, licencia: null };
+  var accessRequerido = false;
+  // Un token local solo prueba que hubo un canje: hasta que el Worker responda a
+  // la comprobación de salud el acceso no se da por activo.
+  var accessConfirmado = false;
+  var inicioQa = 'ninguno';
+  var INICIOS_TERMINADOS = ['completado', 'fallido', 'cancelado', 'caducado'];
+  var revisionAccessQa = 0;
+  var revisionReanudacionQa = 0;
+  var licenciaDenegadaQa = false;
+  var consultaQa;
+  var revisionQa = 0;
+  var inicioPendiente = false;
+  var temporizadorQa;
+
+  function errorQa(codigo, mensaje) {
+    return Object.assign(new Error(mensaje), { codigo: codigo });
+  }
+
+  function avisarEstadoQa() {
+    window.dispatchEvent(new Event('soporte-qa-estado'));
+  }
+
+  function actualizarInicioQa(inicio) {
+    if (inicioQa === inicio) return;
+    inicioQa = inicio;
+    avisarEstadoQa();
+  }
+
+  function actualizarEstadoQa(estado) {
+    if (estado.access !== 'activa') accessConfirmado = false;
+    var sesion = estado.sesionSoporte === true;
+    var lic = sesion && estado.licencia;
+    var nuevo = {
+      access: ['ausente', 'activa', 'caducada'].includes(estado.access) ? estado.access : 'ausente',
+      sesionSoporte: sesion,
+      licencia: lic ? { activa: lic.activa === true, expira: typeof lic.expira === 'string' ? lic.expira : null } : null,
+    };
+    if (JSON.stringify(estadoQa) === JSON.stringify(nuevo)) return;
+    estadoQa = nuevo;
+    avisarEstadoQa();
+  }
+
+  function transporteQa(operacion) {
+    var transporte = window.SupportTransporte;
+    if (typeof transporte?.[operacion] !== 'function') {
+      throw errorQa('QA_CONFIGURACION', 'El puente nativo de Soporte QA no está disponible.');
+    }
+    return transporte;
+  }
+
+  function registrarRechazoAccessQa() {
+    // También cuenta un rechazo recibido mientras ya está visible el aviso.
+    revisionAccessQa++;
+    accessConfirmado = false;
+    if (accessRequerido) return;
+    accessRequerido = true;
+    avisarEstadoQa();
+  }
+
+  async function confirmarAccessQa() {
+    if (estadoQa.access !== 'activa' || (accessConfirmado && !accessRequerido)) return;
+    var revision = revisionAccessQa;
+    var respuesta;
+    try {
+      // Salud no reintenta la operación original ni toca la sesión de Soporte.
+      respuesta = await transporteQa('fetch').fetch('/', { method: 'GET' });
+    } catch (e) {
+      if (e?.codigo === 'QA_ACCESS_REQUERIDO') registrarRechazoAccessQa();
+      throw e;
+    }
+    var datos = respuesta.status === 200 ? await respuesta.json().catch(function () { return null; }) : null;
+    if (datos?.ok !== true) throw errorQa('QA_ACCESS_TRANSPORT', 'No se pudo confirmar el acceso a Soporte QA.');
+    if (revision !== revisionAccessQa || estadoQa.access !== 'activa') return;
+    if (accessConfirmado && !accessRequerido) return;
+    accessRequerido = false;
+    accessConfirmado = true;
+    inicioPendiente = false;
+    avisarEstadoQa();
+  }
 
   // Fecha de la ultima respuesta ya vista de cada incidencia. Vive en el
   // dispositivo y no en el servidor: es una comodidad visual y no merece una
@@ -29,9 +111,161 @@
   // el listado que ya se descarga trae el estado actual. Misma decision que
   // CLAVE_LEIDAS: vive en el dispositivo y es una comodidad visual.
   var CLAVE_ESTADOS = 'livestock_incidencias_estados_vistos';
+  var CLAVE_ESTADOS_AVISADOS = 'livestock_incidencias_estados_avisados';
+
+  // El servidor puede tardar hasta un minuto en devolver lo último que se guardó.
+  // Durante ese margen se recuerda, solo en memoria, lo que el usuario acaba de
+  // hacer y el detalle más reciente que ya ha visto, para no enseñarle un paso atrás.
+  var MARGEN_RETRASO_MS = 2 * 60 * 1000;
+  var recientes = {};
+
+  function reciente(ticketId) {
+    var r = recientes[ticketId];
+    if (r && Date.now() < r.hasta) return r;
+    delete recientes[ticketId];
+    return null;
+  }
+
+  function anotarReciente(ticketId, cambios) {
+    recientes[ticketId] = Object.assign(
+      reciente(ticketId) || { propias: [] }, cambios, { hasta: Date.now() + MARGEN_RETRASO_MS });
+  }
+
+  function esAnterior(a, b) { return Date.parse(a) < Date.parse(b); }
+
+  function conciliarDetalle(d) {
+    var r = d && reciente(d.ticket_id);
+    if (!r) return d;
+    var respuestas = (d.respuestas || []).slice();
+    var visto = r.detalle;
+    if (visto) {
+      // Estado e hilo se propagan por separado, así que se concilian por separado.
+      if (esAnterior(d.updated_at, visto.updated_at)) {
+        d = Object.assign({}, d, {
+          estado: visto.estado,
+          updated_at: visto.updated_at,
+          cerrada_at: visto.cerrada_at,
+          confirmada_at: visto.confirmada_at,
+          analisis_estado: visto.analisis_estado,
+        });
+      }
+      // Solo un hilo más corto está atrasado: con igual número, el servidor puede
+      // haber sustituido un acuse provisional por el análisis definitivo.
+      if (respuestas.length < visto.respuestas.length) {
+        visto.respuestas.forEach(function (p) {
+          if (!respuestas.some(function (x) { return x.autor === p.autor && x.fecha === p.fecha; })) respuestas.push(p);
+        });
+      }
+    }
+    r.propias.forEach(function (p) {
+      var esta = respuestas.some(function (x) { return x.autor === p.autor && x.fecha === p.fecha; });
+      if (!esta) respuestas.push(p);
+    });
+    respuestas.sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+    d = Object.assign({}, d, { respuestas: respuestas });
+    if (r.estado && esAnterior(d.updated_at, r.estadoDesde)) {
+      d.estado = r.estado;
+      d.updated_at = r.estadoDesde;
+      if (r.estado !== 'resuelta') { d.cerrada_at = null; d.confirmada_at = null; }
+    }
+    // Vale solo para el cierre que se aceptó: uno posterior pide otra confirmación.
+    if (r.confirmada && !d.confirmada_at && d.estado === 'resuelta' &&
+        !(Date.parse(d.cerrada_at) > Date.parse(r.confirmada))) {
+      d.confirmada_at = r.confirmada;
+    }
+    return d;
+  }
 
   var SupportAPI = {
+    esOAuthNativo: function () { return oauthNativo; },
+
+    /** ausente | sin_confirmar | activa | caducada */
+    estadoAccessQa: function () {
+      if (accessRequerido) return 'caducada';
+      return estadoQa.access === 'activa' && !accessConfirmado ? 'sin_confirmar' : estadoQa.access;
+    },
+
+    /** Resultado del último inicio de Access, en palabras para el usuario. */
+    mensajeInicioQa: function () {
+      if (inicioQa === 'completado') {
+        // Un acceso que ya caducó no está «pendiente»: basta con el título del aviso.
+        if (this.estadoAccessQa() === 'caducada') return '';
+        return this.accesoQaActivo() ? 'Acceso completado y confirmado por el servidor.'
+          : 'El acceso terminó, pero el servidor todavía no lo ha confirmado. Pulsa «Actualizar estado QA».';
+      }
+      return {
+        en_curso: 'Completa el acceso en el navegador y vuelve a la aplicación.',
+        fallido: 'No se pudo completar el acceso. Inténtalo de nuevo.',
+        cancelado: 'El acceso se canceló. Puedes volver a iniciarlo.',
+        caducado: 'El acceso superó el tiempo máximo. Inícialo de nuevo.',
+        sin_resultado: 'El acceso sigue sin resultado. Pulsa «Actualizar estado QA» en unos segundos.',
+      }[inicioQa] || '';
+    },
+
+    accesoQaActivo: function () { return this.estadoAccessQa() === 'activa'; },
+
+    async refrescarEstadoQa() {
+      if (!oauthNativo) return;
+      if (!consultaQa) {
+        var revision = revisionQa;
+        consultaQa = Promise.resolve().then(async function () {
+          var estado = await transporteQa('estadoQa').estadoQa();
+          if (!estado || typeof estado.sesionSoporte !== 'boolean') {
+            throw errorQa('QA_ACCESS_TRANSPORT', 'No se pudo consultar el estado de Soporte QA.');
+          }
+          // Un rechazo de sesión más reciente no puede ser deshecho por una consulta anterior.
+          if (revision !== revisionQa) return;
+          actualizarEstadoQa(estado);
+          // Tras un rechazo explícito, la recuperación la decide quien la solicita.
+          try {
+            if (!accessConfirmado && !accessRequerido) await confirmarAccessQa();
+          } finally {
+            // Después de confirmar, para anunciar un único resultado.
+            if (INICIOS_TERMINADOS.includes(estado.inicio)) inicioPendiente = false;
+            if (estado.inicio === 'ninguno' || estado.inicio === 'en_curso' || INICIOS_TERMINADOS.includes(estado.inicio)) {
+              actualizarInicioQa(estado.inicio);
+            }
+          }
+        }).finally(function () { consultaQa = null; });
+      }
+      return consultaQa;
+    },
+
+    async iniciarAccessQa() {
+      if (!oauthNativo) return;
+      await transporteQa('iniciarQa').iniciarQa();
+      inicioPendiente = true;
+      actualizarInicioQa('en_curso');
+    },
+
+    async reanudarQa(alActualizar) {
+      if (!oauthNativo) return;
+      clearTimeout(temporizadorQa);
+      var reanudacion = ++revisionReanudacionQa;
+      // El canje nativo puede agotar 25 s entre conexión y lectura.
+      var reintentos = [250, 750, 1500, 3000, 5000, 5000, 5000, 5000, 5000];
+      var comprobar = async () => {
+        try {
+          await this.refrescarEstadoQa();
+          if (reanudacion !== revisionReanudacionQa) return;
+          await confirmarAccessQa();
+          if (reanudacion !== revisionReanudacionQa) return;
+          if (this.accesoQaActivo()) inicioPendiente = false;
+          if (alActualizar) alActualizar();
+        } catch (e) { /* Una consulta fallida no altera los metadatos. */ }
+        // El host puede volver antes de que el canje nativo del callback termine.
+        if (reanudacion !== revisionReanudacionQa) return;
+        if (inicioPendiente && reintentos.length) temporizadorQa = setTimeout(comprobar, reintentos.shift());
+        else {
+          if (inicioPendiente && inicioQa === 'en_curso') actualizarInicioQa('sin_resultado');
+          inicioPendiente = false;
+        }
+      };
+      await comprobar();
+    },
+
     _sesion: (function () {
+      if (oauthNativo) return null;
       try {
         return JSON.parse(localStorage.getItem(CLAVE_SESION) || 'null');
       } catch (e) {
@@ -41,6 +275,7 @@
 
     /** Hay sesion y no ha caducado. */
     tieneSesion: function () {
+      if (oauthNativo) return estadoQa.sesionSoporte;
       if (!this._sesion || !this._sesion.token) return false;
       return !this._sesion.expira || Date.parse(this._sesion.expira) > Date.now();
     },
@@ -52,7 +287,7 @@
      * que el usuario escribia la incidencia entera y solo fallaba al enviarla.
      */
     licenciaActiva: function () {
-      var lic = this._sesion && this._sesion.licencia;
+      var lic = this.licenciaGuardada();
       if (!lic || !lic.activa) return false;
       return !lic.expira || Date.parse(lic.expira) > Date.now();
     },
@@ -103,6 +338,7 @@
     },
 
     _guardarSesion: function (sesion) {
+      if (oauthNativo) return;
       this._sesion = sesion;
       try {
         localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
@@ -110,6 +346,13 @@
     },
 
     cerrarSesion: function () {
+      recientes = {};
+      if (oauthNativo) {
+        revisionQa++;
+        licenciaDenegadaQa = false;
+        actualizarEstadoQa({ access: estadoQa.access, sesionSoporte: false, licencia: null });
+        return;
+      }
       this._sesion = null;
       try {
         localStorage.removeItem(CLAVE_SESION);
@@ -118,19 +361,34 @@
 
     async _peticion(ruta, opciones) {
       opciones = opciones || {};
-      var cabeceras = { 'Content-Type': 'application/json' };
-      if (this._sesion && this._sesion.token) {
+      var cabeceras = oauthNativo ? undefined : { 'Content-Type': 'application/json' };
+      if (!oauthNativo && this._sesion && this._sesion.token) {
         cabeceras.Authorization = 'Bearer ' + this._sesion.token;
       }
 
       var respuesta;
       try {
-        respuesta = await fetch(BASE + ruta, {
+        var fetchOpciones = {
           method: opciones.method || 'GET',
           headers: cabeceras,
           body: opciones.body ? JSON.stringify(opciones.body) : undefined,
-        });
+        };
+        if (oauthNativo) {
+          respuesta = await transporteQa('fetch').fetch(ruta, fetchOpciones);
+        } else if (window.SupportTransporte && typeof window.SupportTransporte.fetch === 'function') {
+          respuesta = await window.SupportTransporte.fetch(ruta, fetchOpciones);
+        } else {
+          respuesta = await fetch(BASE + ruta, fetchOpciones);
+        }
       } catch (e) {
+        if (oauthNativo) {
+          if (e?.codigo === 'QA_SUPPORT_SESSION') this.cerrarSesion();
+          if (e?.codigo === 'QA_ACCESS_REQUERIDO') registrarRechazoAccessQa();
+          throw e;
+        }
+        if (e && e.codigo === 'QA_CONFIGURACION') {
+          throw e;
+        }
         // Sin red: la app es offline-first, pero el soporte no puede serlo.
         throw new Error('Sin conexión. El soporte necesita internet.');
       }
@@ -154,7 +412,11 @@
         datos &&
         (datos.codigo === 'LICENCIA_CADUCADA' || datos.codigo === 'LICENCIA_INACTIVA');
 
-      if (caducada && !opciones._reintento && window.PurchaseManager &&
+      if (caducada && oauthNativo && !licenciaDenegadaQa) {
+        licenciaDenegadaQa = true;
+        avisarEstadoQa();
+      }
+      if (caducada && !oauthNativo && !opciones._reintento && window.PurchaseManager &&
           window.PurchaseManager.revalidarSoporte) {
         // El try es imprescindible: revalidar() lanza si no hay red o si el
         // servidor no contesta, y ese error taparia el LICENCIA_CADUCADA que
@@ -221,6 +483,7 @@
      * Soporte y tras comprar la licencia.
      */
     async iniciarSesion(purchaseToken, plataforma, email, actualizarEmail) {
+      if (oauthNativo) throw errorQa('QA_ACCESS_REQUEST_NOT_ALLOWED', 'Soporte QA no utiliza compras ni provisión web.');
       var instalacion = await this._idDeInstalacion();
       var datos = await this._peticion('/auth/verify-purchase', {
         method: 'POST',
@@ -269,6 +532,19 @@
      * `/auth/me` devuelve ambos datos desde el registro del usuario en KV.
      */
     async estadoLicencia() {
+      if (oauthNativo) {
+        await this.refrescarEstadoQa();
+        await confirmarAccessQa();
+        if (this.tieneSesion() && this.accesoQaActivo()) {
+          await this._peticion('/auth/me');
+          await this.refrescarEstadoQa();
+          if (licenciaDenegadaQa) {
+            licenciaDenegadaQa = false;
+            avisarEstadoQa();
+          }
+        }
+        return { licencia: this.licenciaGuardada() };
+      }
       var datos = await this._peticion('/auth/me');
       if (datos && this._sesion) {
         var actualizada = false;
@@ -287,6 +563,8 @@
 
     /** Lo ultimo que se sabe de la licencia, sin llamar al servidor. */
     licenciaGuardada: function () {
+      if (oauthNativo) return estadoQa.licencia
+        ? { ...estadoQa.licencia, activa: estadoQa.licencia.activa && !licenciaDenegadaQa } : null;
       return (this._sesion && this._sesion.licencia) || null;
     },
 
@@ -312,6 +590,7 @@
           ticket_id: borrador.ticket_id,
           titulo: borrador.titulo,
           descripcion: borrador.descripcion,
+          severidad: borrador.severidad,
           pasos_reproduccion: borrador.pasos_reproduccion,
           contexto: contexto || {},
         },
@@ -320,11 +599,39 @@
 
     async listarIncidencias() {
       var datos = await this._peticion('/tickets');
-      return (datos && datos.tickets) || [];
+      return ((datos && datos.tickets) || []).map(function (t) {
+        var r = reciente(t.ticket_id);
+        var vista = r && r.fila;
+        if (!vista) return t;
+        var fila = Object.assign({}, t);
+        if (esAnterior(t.updated_at, vista.updated_at)) {
+          fila.estado = vista.estado;
+          fila.updated_at = vista.updated_at;
+          fila.cerrada_at = vista.cerrada_at;
+        }
+        // Contador y fecha pueden llegar atrasados cada uno por su lado.
+        fila.respuestas = Math.max(t.respuestas || 0, vista.respuestas);
+        if (vista.ultima_respuesta_at && !(Date.parse(t.ultima_respuesta_at) > Date.parse(vista.ultima_respuesta_at))) {
+          fila.ultima_respuesta_at = vista.ultima_respuesta_at;
+        }
+        return fila;
+      });
     },
 
     async detalleIncidencia(ticketId) {
-      return this._peticion('/tickets/' + encodeURIComponent(ticketId));
+      var d = conciliarDetalle(await this._peticion('/tickets/' + encodeURIComponent(ticketId)));
+      if (d && d.ticket_id && d.updated_at) {
+        // Mismo criterio que el servidor: los mensajes propios no son respuestas.
+        var ajenas = (d.respuestas || []).filter(function (r) { return r.autor !== 'usuario'; });
+        anotarReciente(d.ticket_id, { detalle: Object.assign({}, d, { respuestas: d.respuestas || [] }), fila: {
+          estado: d.estado,
+          updated_at: d.updated_at,
+          cerrada_at: d.cerrada_at || null,
+          respuestas: ajenas.length,
+          ultima_respuesta_at: ajenas.length ? ajenas[ajenas.length - 1].fecha : null,
+        } });
+      }
+      return d;
     },
 
     /**
@@ -336,7 +643,17 @@
         '/tickets/' + encodeURIComponent(ticketId) + '/responder',
         { method: 'POST', body: { texto: texto } },
       );
-      return (datos && datos.respuesta) || null;
+      var respuesta = (datos && datos.respuesta) || null;
+      if (respuesta) {
+        var previo = reciente(ticketId);
+        anotarReciente(ticketId, {
+          propias: ((previo && previo.propias) || []).concat([respuesta]),
+          estado: datos.estado || null,
+          estadoDesde: respuesta.fecha,
+          confirmada: null,
+        });
+      }
+      return respuesta;
     },
 
     /**
@@ -352,7 +669,9 @@
         '/tickets/' + encodeURIComponent(ticketId) + '/confirmar',
         { method: 'POST', body: {} },
       );
-      return (datos && datos.confirmada_at) || null;
+      var confirmada = (datos && datos.confirmada_at) || null;
+      if (confirmada) anotarReciente(ticketId, { confirmada: confirmada });
+      return confirmada;
     },
 
     // --- Respuestas leidas ---------------------------------------------------
@@ -401,6 +720,38 @@
       }
     },
 
+    _estadosAvisados: function () {
+      try {
+        return JSON.parse(localStorage.getItem(CLAVE_ESTADOS_AVISADOS) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    },
+
+    estadoAvisado: function (ticketId) {
+      var marca = this._estadosAvisados()[ticketId];
+      return (marca && marca.estado) || marca || null;
+    },
+
+    limpiarEstadoAvisado: function (ticketId) {
+      if (!ticketId) return;
+      try {
+        var mapa = this._estadosAvisados();
+        delete mapa[ticketId];
+        localStorage.setItem(CLAVE_ESTADOS_AVISADOS, JSON.stringify(mapa));
+      } catch (e) {}
+    },
+
+    /** `desde` fecha la observación, para distinguir un regreso real de una lectura atrasada. */
+    marcarEstadoAvisado: function (ticketId, estado, desde) {
+      if (!ticketId || !estado) return;
+      try {
+        var mapa = this._estadosAvisados();
+        mapa[ticketId] = desde ? { estado: estado, desde: desde } : estado;
+        localStorage.setItem(CLAVE_ESTADOS_AVISADOS, JSON.stringify(mapa));
+      } catch (e) {}
+    },
+
     /** Registra el estado que el usuario acaba de ver. */
     marcarEstadoVisto: function (ticketId, estado) {
       if (!ticketId || !estado) return;
@@ -409,6 +760,46 @@
         mapa[ticketId] = estado;
         localStorage.setItem(CLAVE_ESTADOS, JSON.stringify(mapa));
       } catch (e) {}
+      // Consumir la observación también libera la deduplicación del aviso: si el
+      // ticket vuelve a este estado tras otro silencioso, es un ciclo nuevo.
+      this.limpiarEstadoAvisado(ticketId);
+    },
+
+    /**
+     * Registra estados observados por primera vez sin avisar y dispara el
+     * toast una sola vez por transición notificable hasta que el usuario abra
+     * el detalle. Compartido entre SoportePanel y MisIncidenciasView.
+     */
+    avisarCambiosDeEstado: function (lista) {
+      var avisables = this.ESTADOS_NOTIFICABLES;
+      var self = this;
+      (lista || []).forEach(function (i) {
+        if (!i || !i.ticket_id || !i.estado) return;
+        var visto = self.estadoVisto(i.ticket_id);
+        if (!visto) {
+          self.marcarEstadoVisto(i.ticket_id, i.estado);
+          return;
+        }
+        if (visto === i.estado) {
+          // Ha vuelto al estado que el usuario ya conocía: el próximo cambio es un
+          // ciclo nuevo y debe avisarse, salvo que esta fila sea anterior al aviso.
+          var marca = self._estadosAvisados()[i.ticket_id];
+          if (marca && !(marca.desde && i.updated_at && !esAnterior(marca.desde, i.updated_at))) {
+            self.limpiarEstadoAvisado(i.ticket_id);
+          }
+          return;
+        }
+        var texto = avisables[i.estado];
+        if (!texto) {
+          // Las transiciones silenciosas no deben convertirse en avisos atrasados.
+          self.marcarEstadoVisto(i.ticket_id, i.estado);
+          return;
+        }
+        if (self.estadoAvisado(i.ticket_id) !== i.estado) {
+          self.marcarEstadoAvisado(i.ticket_id, i.estado, i.updated_at);
+          if (window.App && window.App.toast) window.App.toast(texto, 'info');
+        }
+      });
     },
 
     /**

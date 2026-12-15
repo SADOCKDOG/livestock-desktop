@@ -1,4 +1,4 @@
-const CACHE_NAME = 'corcho-v6.91';
+const CACHE_NAME = 'corcho-v6.98';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,12 @@ const ASSETS = [
   './js/services/export-service.js',
   './js/services/pdf-service.js',
   './js/services/document-viewer.js',
+  './js/services/support-transporte.js',
+  './js/services/support-api.js',
+  './js/services/avisos-soporte.js',
+  './js/views/soporte-view.js',
+  './js/views/mis-incidencias-view.js',
+  './js/soporte-panel.js',
   './js/views/sanidad-view.js',
   './js/views/patrimonio-view.js',
   './js/views/ganaderia-view.js',
@@ -61,7 +67,6 @@ const ASSETS = [
   './js/views/animales-view.js',
   './js/views/rebanos-view.js',
   './js/views/ajustes-view.js',
-  './js/views/config-sistema-view.js',
   './js/views/config-sistema-view.js',
   './js/views/produccion-view.js',
   './js/views/helpers/calidad-leche.js',

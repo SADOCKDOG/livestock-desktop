@@ -120,6 +120,13 @@ const AsistenteConfiguracion = {
 
         // Asignar event listeners
         this._asignarEventos(contenedor);
+        // Solo en la app de escritorio: recuperar los datos de la PWA.
+        try {
+            window.TrasladoEscritorio?.montarOpcion(contenedor);
+        } catch (e) {
+            // Nunca debe impedir entrar en la aplicación.
+            console.warn('[Traslado] No se pudo ofrecer la recuperación:', e);
+        }
 
         // Verificar si hay fincas existentes
         const fincas = await Fincas.list();

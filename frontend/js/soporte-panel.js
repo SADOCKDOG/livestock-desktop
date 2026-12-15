@@ -92,6 +92,8 @@
     '.sp-texto{line-height:1.5;font-size:.8rem}',
     '.sp-acciones{display:flex;flex-wrap:wrap;gap:8px}',
     '.sp-aviso{font-size:.72rem;margin-top:6px;color:var(--c-danger)}',
+    '.sp-ticket-texto{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}',
+    '.sp-ticket-titulo{white-space:normal;overflow-wrap:anywhere;min-width:0}',
   ].join('\n');
 
   // Estado del módulo.
@@ -204,12 +206,12 @@
   function $id(id) { return document.getElementById(id); }
 
   function refrescarNoLeidas() {
-    if (!tieneSesion()) {
+    if (!tieneSesion() || (window.SupportAPI?.esOAuthNativo() && !SupportAPI.accesoQaActivo())) {
       _noLeidas = 0;
       pintarContadores();
-      return;
+      return Promise.resolve(0);
     }
-    window.SupportAPI.listarIncidencias()
+    return window.SupportAPI.listarIncidencias()
       .then(function (lista) {
         lista = lista || [];
         avisarCambiosDeEstado(lista);
@@ -218,30 +220,19 @@
             window.SupportAPI.tieneEstadoNuevo(i);
         }).length;
         pintarContadores();
+        return _noLeidas;
       })
-      .catch(function () { /* sin red: se deja el contador como estaba */ });
+      .catch(function () { return _noLeidas; /* sin red: se deja el contador como estaba */ });
   }
 
   /**
-   * Compara los estados actuales con los que el usuario ya vio y avisa de los
-   * que cambiaron. Se apoya en el listado que ya se ha descargado, asi que no
-   * cuesta ninguna llamada extra.
-   *
-   * La primera vez que se ve una incidencia no se avisa de nada: se registra
-   * como estado visto y a partir de ahi si se comparan. Sin eso, todos los
-   * avisos saltarían en el primer arranque y el usuario dejaría de leerlos.
+   * Delegado compartido en SupportAPI para registrar estado inicial sin aviso
+   * y evitar repetir notificaciones del mismo estado entre refrescos.
    */
   function avisarCambiosDeEstado(lista) {
-    var avisables = window.SupportAPI.ESTADOS_NOTIFICABLES;
-    lista.forEach(function (i) {
-      var texto = avisables[i.estado];
-      if (!texto) return;
-      if (window.SupportAPI.tieneEstadoNuevo(i)) {
-        if (window.App && window.App.toast) window.App.toast(texto, 'info');
-      } else if (!window.SupportAPI.estadoVisto(i.ticket_id)) {
-        window.SupportAPI.marcarEstadoVisto(i.ticket_id, i.estado);
-      }
-    });
+    if (window.SupportAPI && typeof window.SupportAPI.avisarCambiosDeEstado === 'function') {
+      window.SupportAPI.avisarCambiosDeEstado(lista);
+    }
   }
 
   function pintarContadores() {
@@ -295,6 +286,10 @@
       this.montarPie();
     },
 
+    refrescarNoLeidas: function () {
+      return refrescarNoLeidas();
+    },
+
     abrir: function () {
       inyectarEstilos();
       this._montarCajon();
@@ -305,6 +300,7 @@
       $id('sp-min').classList.remove('on');
       this._aplicarTamano();
       this._renderCuerpo();
+      if (window.SupportAPI?.esOAuthNativo()) SupportAPI.refrescarEstadoQa().catch(function () {});
     },
 
     cerrar: function () {
@@ -407,10 +403,19 @@
       $id('sp-tab-licencia').addEventListener('click', function () { SoportePanel.alternarVista('licencia'); });
     },
 
+    _mostrarAvisoQa: function () {
+      return window.SupportAPI?.esOAuthNativo() && (_vista === 'licencia' ||
+        !SupportAPI.accesoQaActivo() || !tieneSesion() || (_vista === 'nueva' && !licenciaActiva()));
+    },
+
     _renderCuerpo: function () {
       var cuerpo = $id('sp-cuerpo');
       if (!cuerpo) return;
       this._marcarTabActiva();
+      if (this._mostrarAvisoQa()) {
+        cuerpo.innerHTML = '<h3 class="sp-titulo">Soporte técnico</h3>' + window.SoporteView.avisoQa();
+        return;
+      }
 
       // La ficha de licencia se consulta siempre, tenga o no sesión: sin ella
       // es justamente donde el usuario necesita ver por qué no tiene soporte.
@@ -584,6 +589,7 @@
 
     /** Revalida la licencia contra la Store y avisa del resultado. */
     revalidarLicencia: function () {
+      if (window.SupportAPI?.esOAuthNativo()) return;
       if (!window.PurchaseManager || !PurchaseManager.revalidarSoporte) return;
       App.toast('Comprobando la licencia…', 'info');
       PurchaseManager.revalidarSoporte()
@@ -600,6 +606,7 @@
 
     /** Pide el correo de contacto y lo registra contra la licencia. */
     cambiarCorreo: function () {
+      if (window.SupportAPI?.esOAuthNativo()) return;
       var actual = window.SupportAPI ? SupportAPI.correoGuardado() : '';
       var escrito = window.prompt(
         'Correo para el soporte (se usará para avisarte de las respuestas):',
@@ -641,13 +648,22 @@
 
     _pantallaBorrador: function () {
       var b = _borrador || {};
+      var sev = b.severidad === 'alta' || b.severidad === 'baja' ? b.severidad : 'media';
       var pasos = (b.pasos_reproduccion || []).map(function (p, i) {
+        var pid = 'sp-borrador-paso-' + i;
         return (
           '<div class="form-group">' +
-          '<label class="form-label">Paso ' + (i + 1) + '</label>' +
-          '<input class="form-input" data-paso="' + i + '" value="' + escapar(p) + '">' +
+          '<label class="form-label" for="' + pid + '">Paso ' + (i + 1) + '</label>' +
+          '<input id="' + pid + '" class="form-input" data-paso="' + i + '" oninput="SoportePanel.capturarEdicionBorrador()" value="' + escapar(p) + '">' +
           '</div>');
       }).join('');
+      var causa = b.posible_causa
+        ? '<div class="sp-ficha mt-10">' +
+          '<div class="text-sm font-bold mb-5">Hipótesis sugerida por IA</div>' +
+          '<p class="text-sm sp-ticket-texto" style="margin:0">' + escapar(b.posible_causa) + '</p>' +
+          '<p class="text-gray text-sm mt-5" style="margin-bottom:0">Orientación automática; no es un diagnóstico confirmado.</p>' +
+          '</div>'
+        : '';
       return (
         '<h3 class="sp-titulo">Revisa tu incidencia</h3>' + this._filaEstado() +
         '<p class="text-gray mt-10 sp-texto">Esto es lo que se va a registrar. ' +
@@ -655,13 +671,24 @@
         'envía hasta que lo confirmes.</p>' +
         '<div class="form-group mt-15">' +
         '<label class="form-label" for="sp-borrador-titulo">Título</label>' +
-        '<input id="sp-borrador-titulo" class="form-input" value="' + escapar(b.titulo) + '">' +
+        '<input id="sp-borrador-titulo" class="form-input" oninput="SoportePanel.capturarEdicionBorrador()" value="' + escapar(b.titulo) + '">' +
+        '</div>' +
+        '<div class="form-group">' +
+        '<label class="form-label" for="sp-borrador-severidad">Severidad</label>' +
+        '<select id="sp-borrador-severidad" class="form-input" onchange="SoportePanel.capturarEdicionBorrador()">' +
+        '<option value="alta"' + (sev === 'alta' ? ' selected' : '') + '>Alta</option>' +
+        '<option value="media"' + (sev === 'media' ? ' selected' : '') + '>Media</option>' +
+        '<option value="baja"' + (sev === 'baja' ? ' selected' : '') + '>Baja</option>' +
+        '</select>' +
         '</div>' +
         '<div class="form-group">' +
         '<label class="form-label" for="sp-borrador-descripcion">Descripción</label>' +
-        '<textarea id="sp-borrador-descripcion" class="form-input" rows="5">' + escapar(b.descripcion) + '</textarea>' +
+        '<textarea id="sp-borrador-descripcion" class="form-input" rows="5" oninput="SoportePanel.capturarEdicionBorrador()">' + escapar(b.descripcion) + '</textarea>' +
         '</div>' +
-        (pasos ? '<div class="mt-10">' + pasos + '</div>' : '') +
+        '<div class="mt-10">' + pasos +
+        '<button class="btn btn-secondary btn--inline" id="sp-btn-anadir-paso" type="button" onclick="SoportePanel.anadirPaso()">Añadir paso</button>' +
+        '</div>' +
+        causa +
         '<p class="text-gray text-sm mt-10">Se enviará también la versión de ' +
         'la app y el dispositivo, para poder reproducir el problema.</p>' +
         '<div class="sp-acciones mt-15">' +
@@ -739,7 +766,7 @@
         '<div class="card-registro mb-10" data-sp-ticket="' + id + '">' +
         '<div class="flex items-center justify-between gap-10" style="cursor:pointer" ' +
         'onclick="SoportePanel.alternarDetalle(\'' + id + '\')">' +
-        '<div><div class="font-bold">' + escapar(i.titulo) + '</div>' +
+        '<div class="sp-ticket-titulo"><div class="font-bold sp-ticket-titulo">' + escapar(i.titulo) + '</div>' +
         '<div class="text-gray text-sm">' + fecha(i.created_at) + '</div></div>' +
         '<div class="flex items-center gap-10">' + marca +
         '<span class="badge ' + clase + '">' + escapar(estado) + '</span></div>' +
@@ -760,10 +787,16 @@
           var respuestas = (d && d.respuestas) || [];
           if (respuestas.length) {
             window.SupportAPI.marcarLeida(ticketId, respuestas[respuestas.length - 1].fecha);
+            var marcaResp = document.querySelector('[data-sp-ticket="' + ticketId + '"] .badge-success');
+            if (marcaResp && marcaResp.textContent === 'Respuesta nueva') marcaResp.remove();
           }
           // Abrir la incidencia es ver su estado: a partir de aqui «Estado
           // actualizado» dejaria de avisar hasta que cambie otra vez.
-          if (d && d.estado) window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+          if (d && d.estado) {
+            window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+            var marcaEstado = document.querySelector('[data-sp-ticket="' + ticketId + '"] .badge-info');
+            if (marcaEstado && marcaEstado.textContent === 'Estado actualizado') marcaEstado.remove();
+          }
         })
         .catch(function (e) {
           if ($id('sp-detalle-' + ticketId)) {
@@ -786,14 +819,37 @@
       if (d.cerrada_at) filas.push(['Resuelta', fecha(d.cerrada_at)]);
       if (d.confirmada_at) filas.push(['Confirmada por ti', fecha(d.confirmada_at)]);
       var explicacion = window.SupportAPI.EXPLICACION_ESTADOS[d.estado];
+      var original = d.descripcion_original
+        ? '<p class="text-sm sp-ticket-texto" style="margin:0">' + escapar(d.descripcion_original) + '</p>'
+        : '<p class="text-gray text-sm sp-texto" style="margin:0">El reporte original no está disponible en esta incidencia antigua.</p>';
+      var resumen = d.descripcion
+        ? '<div class="mt-10"><div class="text-gray text-sm mb-5">Resumen estructurado</div>' +
+          '<p class="text-sm sp-ticket-texto" style="margin:0">' + escapar(d.descripcion) + '</p></div>'
+        : '';
+      var pasos = Array.isArray(d.pasos_reproduccion) && d.pasos_reproduccion.length
+        ? '<div class="mt-10"><div class="text-gray text-sm mb-5">Pasos para reproducir</div>' +
+          '<ol class="text-sm sp-texto" style="margin:0;padding-left:18px">' +
+          d.pasos_reproduccion.map(function (p) {
+            return '<li style="word-break:break-word">' + escapar(p) + '</li>';
+          }).join('') +
+          '</ol></div>'
+        : '';
+      var hipotesis = d.posible_causa
+        ? '<div class="sp-ficha mt-10"><div class="text-sm font-bold mb-5">Hipótesis sugerida por IA</div>' +
+          '<p class="text-sm sp-ticket-texto" style="margin:0">' + escapar(d.posible_causa) + '</p>' +
+          '<p class="text-gray text-sm mt-5" style="margin-bottom:0">Orientación automática; no es un diagnóstico confirmado.</p></div>'
+        : '';
       return (
         '<div class="sp-detalle" style="border-top:1px solid var(--border);padding-top:10px">' +
+        (d.titulo ? '<div class="font-bold mb-10" style="word-break:break-word">' + escapar(d.titulo) + '</div>' : '') +
         filas.filter(function (f) { return f[1]; }).map(function (f) {
           return '<div class="flex justify-between gap-10 text-sm mb-5">' +
             '<span class="text-gray">' + escapar(f[0]) + '</span>' +
             '<span>' + escapar(String(f[1])) + '</span></div>';
         }).join('') +
         (explicacion ? '<p class="text-gray text-sm mt-10 sp-texto">' + escapar(explicacion) + '</p>' : '') +
+        '<div class="mt-10"><div class="text-gray text-sm mb-5">Lo que reportaste</div>' + original + '</div>' +
+        resumen + pasos + hipotesis +
         SoportePanel._hilo(d) +
         '</div>');
     },
@@ -867,7 +923,12 @@
       this._setVista('nueva');
     },
 
-    recargarListado: function () {
+    recargarListado: async function () {
+      if (window.SupportAPI?.esOAuthNativo()) {
+        try { await SupportAPI.refrescarEstadoQa(); }
+        catch (e) { App.toastError(e.message); return; }
+        if (this._mostrarAvisoQa()) return;
+      }
       this._cargarListado();
     },
 
@@ -894,21 +955,52 @@
         });
     },
 
-    /** Paso 2: confirma y registra la incidencia. */
-    confirmar: function () {
-      if (this._enviando || !_borrador) return;
+    /** Recoge las ediciones vivas del borrador antes de añadir un paso o confirmar. */
+    _recogerBorrador: function (filtrarVacios) {
+      if (!_borrador) return;
       var titulo = $id('sp-borrador-titulo');
+      var severidad = $id('sp-borrador-severidad');
       var descripcion = $id('sp-borrador-descripcion');
       if (titulo) _borrador.titulo = titulo.value;
+      if (severidad) _borrador.severidad = severidad.value;
       if (descripcion) _borrador.descripcion = descripcion.value;
       var pasos = Array.prototype.map.call(
         document.querySelectorAll('#sp-cuerpo [data-paso]'),
-        function (i) { return i.value.trim(); }
-      ).filter(function (p) { return p.length; });
-      _borrador.pasos_reproduccion = pasos;
+        function (i) { return filtrarVacios ? i.value.trim() : i.value; }
+      );
+      _borrador.pasos_reproduccion = filtrarVacios
+        ? pasos.filter(function (p) { return p.length; })
+        : pasos;
+    },
+
+    /** Conserva cada edición: cualquier repintado del panel parte del borrador. */
+    capturarEdicionBorrador: function () {
+      this._recogerBorrador(false);
+    },
+
+    anadirPaso: function () {
+      if (!_borrador) return;
+      this._recogerBorrador(false);
+      _borrador.pasos_reproduccion = (_borrador.pasos_reproduccion || []).concat(['']);
+      this._renderCuerpo();
+      var entradas = document.querySelectorAll('#sp-cuerpo [data-paso]');
+      if (entradas.length) entradas[entradas.length - 1].focus();
+    },
+
+    /** Paso 2: confirma y registra la incidencia. */
+    confirmar: function () {
+      if (this._enviando || !_borrador) return;
+      this._recogerBorrador(true);
       this._enviando = true;
       this._deshabilitar('sp-btn-enviar', 'Enviando…');
-      window.SupportAPI.confirmarIncidencia(_borrador, window.SupportAPI.contextoActual())
+      var envio = {
+        ticket_id: _borrador.ticket_id,
+        titulo: _borrador.titulo,
+        descripcion: _borrador.descripcion,
+        severidad: _borrador.severidad || 'media',
+        pasos_reproduccion: _borrador.pasos_reproduccion,
+      };
+      window.SupportAPI.confirmarIncidencia(envio, window.SupportAPI.contextoActual())
         .then(function () { _paso = 'enviado'; _borrador = null; })
         .catch(function (e) { SoportePanel._manejarError(e); })
         .then(function () {
@@ -932,7 +1024,16 @@
         .then(function (d) {
           if ($id('sp-detalle-' + ticketId)) $id('sp-detalle-' + ticketId).innerHTML = SoportePanel._detalle(d);
           var respuestas = (d && d.respuestas) || [];
-          if (respuestas.length) window.SupportAPI.marcarLeida(ticketId, respuestas[respuestas.length - 1].fecha);
+          if (respuestas.length) {
+            window.SupportAPI.marcarLeida(ticketId, respuestas[respuestas.length - 1].fecha);
+            var marcaResp = document.querySelector('[data-sp-ticket="' + ticketId + '"] .badge-success');
+            if (marcaResp && marcaResp.textContent === 'Respuesta nueva') marcaResp.remove();
+          }
+          if (d && d.estado) {
+            window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+            var marcaEstado = document.querySelector('[data-sp-ticket="' + ticketId + '"] .badge-info');
+            if (marcaEstado && marcaEstado.textContent === 'Estado actualizado') marcaEstado.remove();
+          }
           refrescarNoLeidas();
         })
         .catch(function (e) {
@@ -950,6 +1051,11 @@
         .then(function () { return window.SupportAPI.detalleIncidencia(ticketId); })
         .then(function (d) {
           if ($id('sp-detalle-' + ticketId)) $id('sp-detalle-' + ticketId).innerHTML = SoportePanel._detalle(d);
+          if (d && d.estado) {
+            window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+            var marcaEstado = document.querySelector('[data-sp-ticket="' + ticketId + '"] .badge-info');
+            if (marcaEstado && marcaEstado.textContent === 'Estado actualizado') marcaEstado.remove();
+          }
           refrescarNoLeidas();
         })
         .catch(function (e) {
@@ -959,6 +1065,7 @@
     },
 
     comprar: function () {
+      if (window.SupportAPI?.esOAuthNativo()) return;
       if (!window.PurchaseManager || !window.PurchaseManager.comprarSoporte) {
         App.toastError('La compra de soporte no está disponible en esta versión');
         return;
@@ -969,6 +1076,7 @@
     },
 
     restaurar: function () {
+      if (window.SupportAPI?.esOAuthNativo()) return;
       if (!window.PurchaseManager || !window.PurchaseManager.restaurarSoporte) {
         App.toastError('No se puede restaurar la licencia en esta versión');
         return;
@@ -1000,15 +1108,23 @@
       App.toastError((e && e.message) || 'No se pudo completar la operación');
     },
 
-    _deshabilitar: function (id, texto) {
+    _deshabilitar: function (id, texto, deshabilitar) {
       var b = $id(id);
       if (!b) return;
-      b.disabled = true;
+      b.disabled = deshabilitar !== false;
       b.textContent = texto;
     },
   };
 
   window.SoportePanel = SoportePanel;
+  window.addEventListener('soporte-qa-estado', function () {
+    var cuerpo = $id('sp-cuerpo');
+    if (_abierto && !_minimizado && cuerpo &&
+        (SoportePanel._mostrarAvisoQa() || cuerpo.querySelector('[data-soporte-aviso-qa]'))) {
+      window.SoporteView.conservarFocoQa(cuerpo, function () { SoportePanel._renderCuerpo(); });
+    }
+    SoportePanel.actualizar();
+  });
 
   // Montaje automático: cuando el pie ya existe (sidebar ERP creado), se pinta
   // el bloque «Soporte»; si llega más tarde (app.js lo genera bajo demanda) se
