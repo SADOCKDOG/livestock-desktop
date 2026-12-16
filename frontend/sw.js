@@ -37,6 +37,7 @@ const ASSETS = [
   './js/services/pdf-service.js',
   './js/services/document-viewer.js',
   './js/services/manual-pdf.js',
+  './js/soporte-acceso.js',
   './js/services/support-transporte.js',
   './js/services/support-api.js',
   './js/services/avisos-soporte.js',

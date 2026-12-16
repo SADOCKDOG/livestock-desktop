@@ -1,9 +1,9 @@
 {
   "index.html": {
     "(archivo)": {
-      "maestro": "9fd9ac8efbc946d2",
+      "maestro": "da8d2b0822495f4f",
       "desktop": "9f55f887641ade26",
-      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+      "motivo": "Acceso a soporte en la cabecera movil; en escritorio el acceso vive en la barra lateral."
     }
   },
   "js/app.js": {
