@@ -4554,3 +4554,10 @@ body.glow-tarjetas-off .status-badge {
 .header-soporte .soporte-contador { position: absolute; top: -5px; right: -5px; }
 .more-sheet-soporte { position: relative; }
 .more-sheet-soporte .soporte-contador { position: absolute; top: 6px; right: 6px; }
+
+@media (max-width: 1023px) {
+  #main-header > div:has(> #header-soporte) { gap: 5px !important; }
+  #main-header > div:has(> #header-soporte) #finca-badge { margin-left: 0 !important; }
+  .header-soporte { width: 32px; height: 32px; }
+  .header-soporte svg { width: 17px; height: 17px; }
+}
