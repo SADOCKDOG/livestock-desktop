@@ -352,7 +352,7 @@ const MisIncidenciasView = {
     if (d.cerrada_at) filas.push(['Resuelta', this._fecha(d.cerrada_at)]);
     if (d.confirmada_at) filas.push(['Confirmada por ti', this._fecha(d.confirmada_at)]);
 
-    const explicacion = window.SupportAPI.EXPLICACION_ESTADOS[d.estado];
+    const explicacion = window.SupportAPI.explicacionEstado(d);
     const original = d.descripcion_original
       ? `<p class="text-sm" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${this._escapar(d.descripcion_original)}</p>`
       : '<p class="text-gray text-sm" style="margin:0">El reporte original no está disponible en esta incidencia antigua.</p>';

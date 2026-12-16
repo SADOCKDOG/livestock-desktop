@@ -103,7 +103,7 @@ const AvisosSoporteService = {
     // esta usando la app en ese momento (Android no muestra la notificacion
     // de forma llamativa con la app delante).
     if (window.Toast && window.Toast.info) {
-      window.Toast.info(cuerpo + ' Míralo en Ajustes › Mis incidencias.');
+      window.Toast.info(cuerpo + ' Míralo en Soporte, arriba a la derecha.');
     }
   },
 

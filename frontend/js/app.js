@@ -615,9 +615,9 @@ const App = {
   _setupHeaderExtras() {
     try {
       const si = document.getElementById('header-search-icon');
-      if (si && window.Icons && typeof Icons.buscar === 'function') si.innerHTML = Icons.buscar();
+      if (si && typeof Icons !== 'undefined') si.innerHTML = Icons.buscar();
       const bi = document.getElementById('header-alerts-icon');
-      if (bi && window.Icons && typeof Icons.campana === 'function') bi.innerHTML = Icons.campana();
+      if (bi && typeof Icons !== 'undefined') bi.innerHTML = Icons.campana();
     } catch (e) { /* iconos opcionales */ }
     this._renderAlertasBell();
   },

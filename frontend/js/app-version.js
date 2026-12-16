@@ -2,6 +2,6 @@
 // porque el maestro trae aqui la version de Android, que es otra numeracion.
 // Al subir la version hay que tocar Cargo.toml, tauri.conf.json y este fichero.
 window.APP_INFO = Object.freeze({
-  version: '4.11.28',
-  versionCode: 552
+  version: '4.11.29',
+  versionCode: 553
 });

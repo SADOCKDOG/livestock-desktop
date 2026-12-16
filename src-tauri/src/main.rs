@@ -91,8 +91,40 @@ fn abrir_version_anterior() -> Result<(), String> {
     Err("Solo disponible en Windows".into())
 }
 
+/// La ventana nace con un tamano fijo que en pantallas pequenas o con escalado no
+/// cabe: se metia debajo de la barra de tareas y tapaba los botones Guardar y
+/// Cancelar de los formularios. Si no cabe en el area de trabajo, se ajusta a ella
+/// y se abre maximizada.
+fn ajustar_a_la_pantalla(ventana: &tauri::WebviewWindow) {
+    let (Ok(Some(monitor)), Ok(exterior), Ok(interior)) =
+        (ventana.current_monitor(), ventana.outer_size(), ventana.inner_size())
+    else {
+        return;
+    };
+    let area = monitor.work_area();
+    if exterior.width <= area.size.width && exterior.height <= area.size.height {
+        return;
+    }
+    let marco_ancho = exterior.width.saturating_sub(interior.width);
+    let marco_alto = exterior.height.saturating_sub(interior.height);
+    let ancho = interior.width.min(area.size.width.saturating_sub(marco_ancho));
+    let alto = interior.height.min(area.size.height.saturating_sub(marco_alto));
+    // El minimo configurado tampoco puede ser mayor que la pantalla.
+    let _ = ventana.set_min_size(Some(tauri::PhysicalSize::new(ancho * 3 / 4, alto * 3 / 4)));
+    let _ = ventana.set_size(tauri::PhysicalSize::new(ancho, alto));
+    let _ = ventana.set_position(area.position);
+    let _ = ventana.maximize();
+}
+
 fn main() {
     tauri::Builder::default()
+        .setup(|app| {
+            use tauri::Manager;
+            if let Some(ventana) = app.webview_windows().values().next() {
+                ajustar_a_la_pantalla(ventana);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             obtener_store_id_key,
             comprar_complemento,

@@ -818,7 +818,7 @@
       ];
       if (d.cerrada_at) filas.push(['Resuelta', fecha(d.cerrada_at)]);
       if (d.confirmada_at) filas.push(['Confirmada por ti', fecha(d.confirmada_at)]);
-      var explicacion = window.SupportAPI.EXPLICACION_ESTADOS[d.estado];
+      var explicacion = window.SupportAPI.explicacionEstado(d);
       var original = d.descripcion_original
         ? '<p class="text-sm sp-ticket-texto" style="margin:0">' + escapar(d.descripcion_original) + '</p>'
         : '<p class="text-gray text-sm sp-texto" style="margin:0">El reporte original no está disponible en esta incidencia antigua.</p>';

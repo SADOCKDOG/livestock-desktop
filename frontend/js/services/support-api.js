@@ -866,7 +866,24 @@
     curso: 'Confirmada como fallo. Se está trabajando en ella.',
     // 'resuelta' la marca el equipo, no el usuario: mientras no la confirme es
     // una propuesta, y el texto no debe darla por cerrada a su espalda.
-    resuelta: 'El equipo la da por resuelta. Suele llegar en la siguiente actualización de la app.',
+    resuelta: 'Se propone como resuelta. Se cierra cuando confirmas que ya te funciona.',
+  };
+
+  /**
+   * La frase de una incidencia concreta. «Resuelta» la puede proponer el
+   * asistente o el equipo, y decir que es el equipo cuando nadie la ha mirado
+   * seria falso: lo decide quien escribio la ultima respuesta que no es del usuario.
+   */
+  SupportAPI.explicacionEstado = function (detalle) {
+    if (!detalle) return '';
+    if (detalle.estado !== 'resuelta') return SupportAPI.EXPLICACION_ESTADOS[detalle.estado];
+    if (detalle.confirmada_at) return 'Confirmaste que ya te funciona.';
+    var ajenas = (detalle.respuestas || []).filter(function (r) { return r.autor !== 'usuario'; });
+    var ultima = ajenas[ajenas.length - 1];
+    return (ultima && ultima.autor === 'ia'
+      ? 'El asistente propone darla por resuelta.'
+      : 'El equipo la da por resuelta.') +
+      ' Si ya te funciona, confírmalo; si no, cuéntanoslo y la volvemos a mirar.';
   };
 
   /**
