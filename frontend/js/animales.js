@@ -162,18 +162,19 @@ const Animales = {
           data.id !== undefined && data.id !== null && data.id !== "";
         const actual = esEdicion ? await this.get(data.id) : null;
         const conservaIdentificador = identificadorYContextoSinCambios(data, actual);
-        const rfidActual = String(actual?.rfid_codigo ?? "").trim().replace(/[\s-]/g, "");
-        const rfidNuevo = String(data.rfid_codigo ?? "").trim().replace(/[\s-]/g, "");
-        const cambiaRfidBovino = Number(data.especieId) === 1 &&
-          rfidNuevo !== rfidActual;
-        if (cambiaRfidBovino && rfidNuevo) {
-          await ErrorHandler.validateBovinoRfid(rfidNuevo);
+        const rfid = String(data.rfid_codigo ?? '').trim();
+        const conservaChip = conservaIdentificador &&
+          Number(data.especieId ?? 0) === Number(actual.especieId ?? 0) &&
+          (data.casoIdentificacion || '') === (actual.casoIdentificacion || '') &&
+          rfid === String(actual.rfid_codigo ?? '').trim();
+        // No reescribir chips históricos al editar otros datos de la ficha.
+        if (conservaChip && Object.hasOwn(actual, 'rfid_codigo')) {
+          data = { ...data, rfid_codigo: actual.rfid_codigo };
+        } else if (!conservaChip && (rfid || (Number(data.especieId) === 5 && Number(data.tipoIdentificadorId) === 4))) {
+          data = { ...data, rfid_codigo: ErrorHandler.validarChipAnimal(rfid, data) };
         }
-        const requiereRevalidarBovinoPorRfid = cambiaRfidBovino &&
-          (!data.fecha_nacimiento || String(data.fecha_nacimiento) >= "2025-06-30");
-        // Fichas históricas pueden conservar códigos emitidos con regímenes
-        // anteriores. Solo se omite la revalidación del crotal si valor,
-        // especie y tipo siguen iguales; el RFID bovino cambiado se valida aparte.
+        const requiereRevalidarBovinoPorRfid = !conservaChip && Number(data.especieId) === 1 &&
+          (!data.fecha_nacimiento || String(data.fecha_nacimiento) >= '2025-06-30');
         const crotal = conservaIdentificador && !requiereRevalidarBovinoPorRfid
           ? actual.numero_identificacion
           : await ErrorHandler.validateCrotal(

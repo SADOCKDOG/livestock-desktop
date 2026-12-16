@@ -600,7 +600,7 @@ const AnimalesView = {
             <div class="grid grid-cols-2 gap-12 mb-12">
               <div class="wizard-input-group">
                 <label class="wizard-label" for="a-rfid">CHIP (RFID/NFC)</label>
-                <input type="text" id="a-rfid" value="${a.rfid_codigo || ""}" placeholder="OPCIONAL" class="wizard-input font-800">
+                <input type="text" id="a-rfid" inputmode="numeric" aria-describedby="a-rfid-hint" value="${valorHtml(a.rfid_codigo)}" placeholder="OPCIONAL" class="wizard-input font-800">
                 <div id="a-rfid-hint" class="text-[0.6rem] font-800 uppercase tracking-wide mt-6">Opcional salvo que la regla de la especie exija identificación electrónica.</div>
               </div>
               <div class="wizard-input-group">
@@ -1285,15 +1285,16 @@ const AnimalesView = {
     const rfid = document.getElementById('a-rfid');
     const rfidHint = document.getElementById('a-rfid-hint');
     const requiereRfid = key === 'bovino_electronico_2025' || key === 'equino_visual';
+    const admiteLocal = key === 'equino_microchip';
     if (rfid) {
       rfid.required = requiereRfid;
-      rfid.placeholder = requiereRfid ? '23 DÍGITOS ISO 11784' : 'OPCIONAL';
-      if (key === 'equino_visual') rfid.maxLength = 23;
+      // Comprobar al guardar sin truncar lecturas pegadas con separadores.
+      rfid.placeholder = admiteLocal ? '15 O 23 DÍGITOS' : '23 DÍGITOS ISO 11784';
     }
     if (rfidHint) {
-      rfidHint.textContent = requiereRfid
-        ? 'OBLIGATORIO: TRANSPONDEDOR ISO 11784 DE 23 DÍGITOS VINCULADO AL CROTAL VISUAL.'
-        : 'OPCIONAL SALVO QUE LA REGLA DE LA ESPECIE EXIJA IDENTIFICACIÓN ELECTRÓNICA.';
+      const formato = admiteLocal ? '15 CIFRAS LOCALES O 23 DÍGITOS ISO 11784' : '23 DÍGITOS ISO 11784';
+      const vinculo = requiereRfid || key === 'ovino_caprino_eid' ? ' VINCULADO AL CROTAL VISUAL' : '';
+      rfidHint.textContent = `${requiereRfid ? 'OBLIGATORIO' : 'OPCIONAL'}: ${formato}${vinculo}.`;
     }
     if (counter) {
       const len = key === 'bovino_fisico' ? String(input.value || '').replace(/^ES/i, '').replace(/\D/g, '').length : String(input.value || '').length;

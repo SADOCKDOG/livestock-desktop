@@ -582,6 +582,38 @@ const ErrorHandler = {
     return valorLimpio;
   },
 
+  // RD 787/2023, anexo II.9 y anexo III. El REGA porcino no identifica al individuo.
+  validarChipAnimal(valor, ficha) {
+    const chip = String(valor ?? '').trim().replace(/[\s-]/g, '');
+    const especie = Number(ficha.especieId);
+    if (especie === 1) return this.validateBovinoRfid(chip);
+
+    let formato;
+    if (especie === 3 || especie === 4) {
+      formato = 'ovino/caprino: 23 dígitos ISO 11784, especie 04, país 0724 y código 24';
+      if (/^1[0-7]04\d{2}0072424(?:0[1-9]|1[0-9])\d{8}$/.test(chip)) {
+        const visual = String(ficha.numero_identificacion).toUpperCase().replace(/[\s-]/g, '');
+        if (this.CROTAL_FORMATOS.ovino_caprino_eid.regex.test(visual) && chip.slice(-12) !== visual.slice(2)) {
+          throw new this.AppError('El chip no corresponde a la región y al número del crotal visual.',
+            this.ERROR_TYPES.VALIDATION, { field: 'rfid_codigo', visual });
+        }
+        return chip;
+      }
+    } else if (especie === 2) {
+      formato = 'porcino: 23 dígitos ISO 11784, especie 03, país 0724 y código 23';
+      if (/^1[0-7]03\d{2}0072423(?:0[1-9]|1[0-9])\d{8}$/.test(chip)) return chip;
+    } else if (especie === 5) {
+      const local = Number(ficha.tipoIdentificadorId) === 3;
+      if (local && this.CROTAL_FORMATOS.equino_microchip.regex.test(chip)) return chip;
+      if (window.EquineIdentificationRules?.validarTranspondedorEquino(chip)) return chip;
+      formato = `equino: ${local ? '15 cifras locales o ' : ''}23 dígitos ISO 11784, especie 01, país 0724 y código 21`;
+    } else {
+      formato = 'selecciona la especie para comprobar el identificador electrónico';
+    }
+    throw new this.AppError(`Chip no válido para ${formato}.`, this.ERROR_TYPES.VALIDATION,
+      { field: 'rfid_codigo', format: formato, value: chip });
+  },
+
   validateBovinoRfid(valor) {
     const rfid = String(valor ?? "").trim().replace(/[\s-]/g, "");
     if (!/^1[0-7]02\d{2}00724(?:22)(?:0[1-9]|1[0-9])\d{8}$/.test(rfid)) {
