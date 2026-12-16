@@ -1,4 +1,4 @@
-const CACHE_NAME = 'corcho-v7.00';
+const CACHE_NAME = 'corcho-v7.01';
 const ASSETS = [
   './',
   './index.html',

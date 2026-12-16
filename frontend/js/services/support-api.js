@@ -780,6 +780,10 @@
           self.marcarEstadoVisto(i.ticket_id, i.estado);
           return;
         }
+        // Una fila anterior al último aviso es una lectura atrasada: no toca ninguna
+        // marca, o la siguiente lectura al día repetiría el mismo aviso.
+        var previa = self._estadosAvisados()[i.ticket_id];
+        if (previa && previa.desde && i.updated_at && esAnterior(i.updated_at, previa.desde)) return;
         if (visto === i.estado) {
           // Ha vuelto al estado que el usuario ya conocía: el próximo cambio es un
           // ciclo nuevo y debe avisarse, salvo que esta fila sea anterior al aviso.
