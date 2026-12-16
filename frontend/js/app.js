@@ -2748,7 +2748,7 @@ const App = {
     informes: ['js/views/informes-analytics.js', 'js/views/informes-view.js', 'js/views/informes-data.js', 'js/views/informes-export.js'],
     cuaderno: ['js/views/cuaderno-view.js'],
     documentos: ['js/views/documentos-view.js'],
-    manuales: ['js/views/manuales-view.js'],
+    manuales: ['js/services/manual-pdf.js', 'js/views/manuales-view.js'],
     trazabilidad: ['js/views/trazabilidad-view.js'],
     'albaranes-ventas': ['js/views/albaranes-ventas-view.js'],
     sistema: ['js/views/config-sistema-view.js'],
@@ -2777,10 +2777,12 @@ const App = {
   async _ensureViewGroup(groupName) {
     const files = App._viewGroups[groupName];
     if (!files) return true;
+    // El mismo token que index.html: escrito a mano se quedaba atrás y se servía la copia cacheada.
+    const version = document.querySelector('script[src*="js/app.js?v="]')?.getAttribute('src').match(/\?v=.*$/)?.[0] || '';
     if (!App._viewGroupLoadPromises[groupName]) {
       App._viewGroupLoadPromises[groupName] = Promise.all(files.map(src => new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = src + '?v=7.45';  // mismo token que index.html, si no el WebView2 sirve la copia cacheada
+        s.src = src + version;
         s.async = false;
         s.onload = resolve;
         s.onerror = reject;
@@ -2799,11 +2801,10 @@ const App = {
 
   /** Punto único de entrada desde route(): asegura el grupo de la ruta actual antes de despachar. */
   async _ensureRouteScripts(path) {
-    const groups = App._routeGroups[path];
-    if (!groups) return true;
-    const groupList = Array.isArray(groups) ? groups : [groups];
-    for (const g of groupList) {
-      await App._ensureViewGroup(g);
+    // Se DEVUELVE el resultado: si se ignora, route() sigue como si el grupo hubiera
+    // cargado y el loader "Cargando..." se queda en pantalla para siempre, sin aviso.
+    for (const grupo of [].concat(App._routeGroups[path] || [])) {
+      if (!(await App._ensureViewGroup(grupo))) return false;
     }
     return true;
   },
@@ -3150,13 +3151,11 @@ const App = {
         tipo_evento: tipo,
         fecha,
         hora,
+        lote: lote,
         notas,
         resultado: notas,
         fincaId
       };
-      if (tipo === 'Inseminación Artificial' || tipo === 'Monta Natural') {
-        payload.lote = lote;
-      }
       if (tipo === 'Monta Natural') {
         payload.numero_macho = numeroMacho;
       }
@@ -3552,10 +3551,10 @@ const App = {
       if (tab) {
         ExplotacionView._activeSubModule = tab;
       }
-      // El sidebar abre cada tramite como vista independiente con
-      // /explotacion?tab=tramites&sub=<clave>. Sin leer este parametro todas las
-      // entradas caian en la primera sub-pestana (Guias). Se valida contra las
-      // claves reales en ExplotacionView._aplicarTramiteSubDesdeRuta.
+      // Se pasan los params: el sub-módulo de Láctea (?sub=) y la categoría de
+      // Finanzas (?cat=) los lee la vista en render(options). Sin esto cada
+      // entrada de submenú pintaba siempre el sub-tab por defecto.
+      // Enlace directo a un trámite: /explotacion?tab=tramites&sub=censo.
       if (tab === 'tramites' && params?.get) {
         ExplotacionView._aplicarTramiteSubDesdeRuta(params.get('sub'));
       }
@@ -3680,8 +3679,6 @@ const App = {
   async renderInformes(params) {
     try {
       // Deep-link: #/informes?cat=general&tab=alertas (cualquier categoría/sub-tab válido).
-      // La navegación de Informes se hace desde el submenú del sidebar; aquí solo
-      // sincronizamos el estado de la vista con los parámetros de la ruta.
       if (params?.get && window.InformesView) {
         const cats = InformesView._categories || {};
         const cat = params.get('cat');
@@ -3820,10 +3817,11 @@ const App = {
     this.renderAjustes();
   },
 
+  /** Devuelve true solo si la copia se ha entregado al usuario. */
   async exportBackup() {
     if (window.PremiumManager && window.PremiumManager.isFree()) {
       App.toastError("La exportación de copias de seguridad solo está disponible en la versión Premium");
-      return;
+      return false;
     }
     try {
       App.toast("Generando copia de seguridad...");
@@ -3874,7 +3872,7 @@ const App = {
         exportadoEn: new Date().toISOString(),
         totalRegistros,
       };
-      const dataStr = JSON.stringify(backupData, null, 2);
+      const dataStr = await window.Trazabilidad.serializarBackup(backupData);
 
       // 1️⃣ Capacitor Filesystem + Share (Android nativo)
       try {
@@ -3914,7 +3912,7 @@ const App = {
               descripcion: `Copia de seguridad exportada correctamente (${totalRegistros} registros)`
             }).catch(e => console.warn('[Backup] Error registrando auditoría:', e));
           }
-          return;
+          return true;
         }
       } catch (capErr) {
         console.warn("[Backup] Capacitor falló:", capErr?.message || capErr);
@@ -3944,6 +3942,7 @@ const App = {
           descripcion: `Copia de seguridad exportada correctamente (${totalRegistros} registros)`
         }).catch(e => console.warn('[Backup] Error registrando auditoría:', e));
       }
+      return true;
     } catch (error) {
       if (window.AuditService && typeof AuditService.record === 'function') {
         AuditService.record({
@@ -3959,6 +3958,7 @@ const App = {
         }).catch(function () {});
       }
       App.toastError("Error al exportar: " + error.message);
+      return false;
     }
   },
 
@@ -3978,6 +3978,7 @@ const App = {
           e.target.result
         );
         App.toast(`Backup restaurado (${res.fincas.length} finca${res.fincas.length > 1 ? 's' : ''})`, 'success');
+        // Se registra DESPUÉS de restaurar: antes, la propia importación borraría el evento.
         if (window.AuditService && typeof AuditService.record === 'function') {
           await AuditService.record({
             fincaId: 'global',

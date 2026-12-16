@@ -13,10 +13,34 @@
  */
 
 const MisIncidenciasView = {
-  _cargando: false,
+  _generacion: 0,
+  _consultandoEstadoQa: null,
+  _listaEnCarga: null,
+
+  _sesionDisponible() {
+    const api = window.SupportAPI;
+    return !!api?.tieneSesion() && (!api.esOAuthNativo() || api.accesoQaActivo());
+  },
 
   async render() {
+    const generacion = ++this._generacion;
     const main = document.getElementById('app-content');
+    if (window.SupportAPI?.esOAuthNativo()) {
+      const ruta = location.hash;
+      const contenido = main.firstChild;
+      // El evento de estado emitido por esta misma lectura no necesita otro render.
+      this._consultandoEstadoQa = generacion;
+      try { await window.SupportAPI.refrescarEstadoQa(); }
+      catch (e) { /* Se usa el último estado conocido. */ }
+      finally {
+        if (this._consultandoEstadoQa === generacion) this._consultandoEstadoQa = null;
+      }
+      if (generacion !== this._generacion || location.hash !== ruta || !main.isConnected || main.firstChild !== contenido) return;
+      if (!this._sesionDisponible()) {
+        main.innerHTML = `${this._cabecera()}<div class="card p-20 mt-10">${window.SoporteView.avisoQa()}</div>`;
+        return;
+      }
+    }
 
     if (!window.SupportAPI || !window.SupportAPI.tieneSesion()) {
       main.innerHTML = `
@@ -117,20 +141,42 @@ const MisIncidenciasView = {
       </details>`;
   },
 
+  _listaVigente(contenedor, generacion, ruta) {
+    return generacion === this._generacion && ruta === location.hash &&
+      contenedor === document.getElementById('incidencias-lista') &&
+      (!window.SupportAPI?.esOAuthNativo() || this._sesionDisponible());
+  },
+
   async recargar() {
     const contenedor = document.getElementById('incidencias-lista');
-    if (contenedor) contenedor.innerHTML = '<p class="text-gray">Cargando…</p>';
-    await this._cargar();
+    if (!contenedor) return;
+    const generacion = this._generacion;
+    const ruta = location.hash;
+    if (window.SupportAPI?.esOAuthNativo()) {
+      try { await window.SupportAPI.refrescarEstadoQa(); }
+      catch (e) {
+        if (this._listaVigente(contenedor, generacion, ruta)) App.toastError(e.message);
+        return;
+      }
+    }
+    if (this._listaVigente(contenedor, generacion, ruta)) await this._cargar();
   },
 
   async _cargar() {
-    if (this._cargando) return;
-    this._cargando = true;
     const contenedor = document.getElementById('incidencias-lista');
+    if (!contenedor || this._listaEnCarga === contenedor) return;
+    this._listaEnCarga = contenedor;
+    const generacion = this._generacion;
+    const ruta = location.hash;
+    contenedor.innerHTML = '<p class="text-gray">Cargando…</p>';
 
     try {
       const incidencias = await window.SupportAPI.listarIncidencias();
-      if (!contenedor) return;
+      if (!this._listaVigente(contenedor, generacion, ruta)) return;
+
+      if (typeof window.SupportAPI.avisarCambiosDeEstado === 'function') {
+        window.SupportAPI.avisarCambiosDeEstado(incidencias);
+      }
 
       if (!incidencias.length) {
         contenedor.innerHTML = `
@@ -141,14 +187,15 @@ const MisIncidenciasView = {
       }
 
       contenedor.innerHTML = incidencias.map((i) => this._fila(i)).join('');
+      this._refrescarPanel();
     } catch (e) {
-      if (contenedor) {
+      if (this._listaVigente(contenedor, generacion, ruta)) {
         contenedor.innerHTML = `<p class="text-gray">${this._escapar(
           (e && e.message) || 'No se pudieron cargar las incidencias',
         )}</p>`;
       }
     } finally {
-      this._cargando = false;
+      if (this._listaEnCarga === contenedor) this._listaEnCarga = null;
     }
   },
 
@@ -166,6 +213,9 @@ const MisIncidenciasView = {
       : cuantas
         ? `<span class="text-gray text-sm">${cuantas} ${cuantas === 1 ? 'respuesta' : 'respuestas'}</span>`
         : '';
+    const estadoNuevo = window.SupportAPI.tieneEstadoNuevo(incidencia)
+      ? '<span class="badge badge-info">Estado actualizado</span>'
+      : '';
 
     return `
       <div class="card-registro mb-10" data-ticket="${id}">
@@ -173,11 +223,12 @@ const MisIncidenciasView = {
              style="cursor:pointer"
              onclick="MisIncidenciasView.alternarDetalle('${id}')">
           <div>
-            <div class="font-bold">${this._escapar(incidencia.titulo)}</div>
+            <div class="font-bold" style="white-space:normal;overflow-wrap:anywhere">${this._escapar(incidencia.titulo)}</div>
             <div class="text-gray text-sm">${this._fecha(incidencia.created_at)}</div>
           </div>
           <div class="flex items-center gap-10">
             ${marca}
+            ${estadoNuevo}
             <span class="badge ${clase}">${estado}</span>
           </div>
         </div>
@@ -219,6 +270,12 @@ const MisIncidenciasView = {
         const fila = document.querySelector(`[data-ticket="${ticketId}"] .badge-success`);
         if (fila && fila.textContent === 'Respuesta nueva') fila.remove();
       }
+      if (d && d.estado) {
+        window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+        const filaEstado = document.querySelector(`[data-ticket="${ticketId}"] .badge-info`);
+        if (filaEstado && filaEstado.textContent === 'Estado actualizado') filaEstado.remove();
+      }
+      this._refrescarPanel();
     } catch (e) {
       caja.innerHTML = `<p class="text-gray text-sm">${this._escapar(
         (e && e.message) || 'No se pudo cargar la incidencia',
@@ -261,7 +318,15 @@ const MisIncidenciasView = {
       const respuestas = (d && d.respuestas) || [];
       if (respuestas.length) {
         window.SupportAPI.marcarLeida(ticketId, respuestas[respuestas.length - 1].fecha);
+        const fila = document.querySelector(`[data-ticket="${ticketId}"] .badge-success`);
+        if (fila && fila.textContent === 'Respuesta nueva') fila.remove();
       }
+      if (d && d.estado) {
+        window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+        const filaEstado = document.querySelector(`[data-ticket="${ticketId}"] .badge-info`);
+        if (filaEstado && filaEstado.textContent === 'Estado actualizado') filaEstado.remove();
+      }
+      this._refrescarPanel();
     } catch (e) {
       // El texto se deja en el campo: si el envio ha fallado, lo ultimo que
       // debe pasar es que el usuario pierda lo que habia escrito.
@@ -288,10 +353,38 @@ const MisIncidenciasView = {
     if (d.confirmada_at) filas.push(['Confirmada por ti', this._fecha(d.confirmada_at)]);
 
     const explicacion = window.SupportAPI.EXPLICACION_ESTADOS[d.estado];
+    const original = d.descripcion_original
+      ? `<p class="text-sm" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${this._escapar(d.descripcion_original)}</p>`
+      : '<p class="text-gray text-sm" style="margin:0">El reporte original no está disponible en esta incidencia antigua.</p>';
+    const resumen = d.descripcion
+      ? `
+        <div class="mt-10">
+          <div class="text-gray text-sm mb-5">Resumen estructurado</div>
+          <p class="text-sm" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${this._escapar(d.descripcion)}</p>
+        </div>`
+      : '';
+    const pasos = Array.isArray(d.pasos_reproduccion) && d.pasos_reproduccion.length
+      ? `
+        <div class="mt-10">
+          <div class="text-gray text-sm mb-5">Pasos para reproducir</div>
+          <ol class="text-sm" style="margin:0;padding-left:18px">
+            ${d.pasos_reproduccion.map((p) => `<li style="overflow-wrap:anywhere">${this._escapar(p)}</li>`).join('')}
+          </ol>
+        </div>`
+      : '';
+    const hipotesis = d.posible_causa
+      ? `
+        <div class="mt-10 p-10" style="background:rgba(255,255,255,0.04);border-radius:8px">
+          <div class="text-sm font-bold mb-5">Hipótesis sugerida por IA</div>
+          <p class="text-sm" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${this._escapar(d.posible_causa)}</p>
+          <p class="text-gray text-sm mt-5" style="margin-bottom:0">Orientación automática; no es un diagnóstico confirmado.</p>
+        </div>`
+      : '';
 
     return `
       <div class="detalle-incidencia"
            style="border-top:1px solid rgba(255,255,255,0.10); padding-top:10px">
+        ${d.titulo ? `<div class="font-bold mb-10" style="overflow-wrap:anywhere">${this._escapar(d.titulo)}</div>` : ''}
         ${filas
           .filter(([, v]) => v)
           .map(
@@ -303,6 +396,13 @@ const MisIncidenciasView = {
           )
           .join('')}
         ${explicacion ? `<p class="text-gray text-sm mt-10">${explicacion}</p>` : ''}
+        <div class="mt-10">
+          <div class="text-gray text-sm mb-5">Lo que reportaste</div>
+          ${original}
+        </div>
+        ${resumen}
+        ${pasos}
+        ${hipotesis}
         ${this._hilo(d)}
       </div>`;
   },
@@ -414,6 +514,12 @@ const MisIncidenciasView = {
       const d = await window.SupportAPI.detalleIncidencia(ticketId);
       const caja = document.getElementById('detalle-' + ticketId);
       if (caja) caja.innerHTML = this._detalle(d);
+      if (d && d.estado) {
+        window.SupportAPI.marcarEstadoVisto(ticketId, d.estado);
+        const filaEstado = document.querySelector(`[data-ticket="${ticketId}"] .badge-info`);
+        if (filaEstado && filaEstado.textContent === 'Estado actualizado') filaEstado.remove();
+      }
+      this._refrescarPanel();
     } catch (e) {
       if (aviso) {
         aviso.textContent = (e && e.message) || 'No se pudo confirmar.';
@@ -503,6 +609,12 @@ const MisIncidenciasView = {
     }
   },
 
+  _refrescarPanel() {
+    if (window.SoportePanel && typeof window.SoportePanel.refrescarNoLeidas === 'function') {
+      window.SoportePanel.refrescarNoLeidas();
+    }
+  },
+
   _escapar(texto) {
     return String(texto == null ? '' : texto)
       .replace(/&/g, '&amp;')
@@ -513,3 +625,12 @@ const MisIncidenciasView = {
 };
 
 window.MisIncidenciasView = MisIncidenciasView;
+
+window.addEventListener('soporte-qa-estado', () => {
+  if (location.hash.split('?')[0] !== '#/mis-incidencias' || MisIncidenciasView._consultandoEstadoQa !== null) return;
+  const main = document.getElementById('app-content');
+  const disponible = MisIncidenciasView._sesionDisponible();
+  if (main && (!disponible || !main.querySelector('#incidencias-lista'))) {
+    window.SoporteView.conservarFocoQa(main, () => MisIncidenciasView.render());
+  }
+});

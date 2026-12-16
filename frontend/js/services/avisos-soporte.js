@@ -29,6 +29,13 @@ const AvisosSoporteService = {
 
   /** Tocar el aviso abre el listado; si no, el usuario tendria que buscarlo. */
   _alTocarNotificacion() {
+    const puerto = window.SoporteNotificacionesNativas;
+    if (puerto && typeof puerto.alAbrir === 'function') {
+      puerto.alAbrir((id) => {
+        if (id === this.ID_NOTIFICACION) window.location.hash = '#/mis-incidencias';
+      });
+      return;
+    }
     const plugin = window.Capacitor?.Plugins?.LocalNotifications;
     if (!plugin || !plugin.addListener) return;
     plugin.addListener('localNotificationActionPerformed', (evento) => {
@@ -38,10 +45,18 @@ const AvisosSoporteService = {
   },
 
   _alVolverAlPrimerPlano() {
+    const puerto = window.SoporteNotificacionesNativas;
+    if (puerto && typeof puerto.alVolver === 'function') {
+      puerto.alVolver(() => { this.comprobar(); });
+      return;
+    }
     const plugin = window.Capacitor?.Plugins?.App;
     if (plugin) {
       plugin.addListener('appStateChange', (estado) => {
-        if (estado && estado.isActive) this.comprobar();
+        if (!estado?.isActive) return;
+        if (window.SupportAPI?.esOAuthNativo()) {
+          window.SupportAPI.reanudarQa(() => this.comprobar());
+        } else this.comprobar();
       });
       return;
     }
@@ -53,10 +68,15 @@ const AvisosSoporteService = {
 
   async comprobar() {
     if (this._comprobando) return 0;
-    if (!window.SupportAPI || !window.SupportAPI.tieneSesion()) return 0;
+    if (!window.SupportAPI) return 0;
 
     this._comprobando = true;
     try {
+      if (window.SupportAPI.esOAuthNativo()) {
+        await window.SupportAPI.refrescarEstadoQa();
+        if (!window.SupportAPI.accesoQaActivo()) return 0;
+      }
+      if (!window.SupportAPI.tieneSesion()) return 0;
       const incidencias = await window.SupportAPI.listarIncidencias();
       const nuevas = incidencias.filter((i) => window.SupportAPI.tieneRespuestaNueva(i));
       if (nuevas.length) this._avisar(nuevas);
@@ -88,6 +108,19 @@ const AvisosSoporteService = {
   },
 
   async _notificar(titulo, cuerpo) {
+    const puerto = window.SoporteNotificacionesNativas;
+    if (puerto && typeof puerto.notificar === 'function') {
+      try {
+        await puerto.notificar({
+          id: this.ID_NOTIFICACION,
+          titulo,
+          cuerpo,
+        });
+      } catch (e) {
+        console.warn('[AvisosSoporte] No se pudo notificar:', e);
+      }
+      return;
+    }
     const plugin = window.Capacitor?.Plugins?.LocalNotifications;
     if (!plugin) return;
     try {

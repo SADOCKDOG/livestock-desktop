@@ -1,0 +1,522 @@
+{
+  "index.html": {
+    "(archivo)": {
+      "maestro": "9fd9ac8efbc946d2",
+      "desktop": "9f55f887641ade26",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/app.js": {
+    "init": {
+      "maestro": "7bbc87363cfe1407",
+      "desktop": "5eeab404542fbf0d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_populateHeaderDropdown": {
+      "maestro": "947576df8b00c011",
+      "desktop": "6701a430a3e1794d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_setupHardwareBackButton": {
+      "maestro": "3cad1bbb2c310c28",
+      "desktop": "a3a4200dc048029f",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_toggleMenuNavegacion": {
+      "maestro": "propio",
+      "desktop": null,
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "renderCarruselPestanas": {
+      "maestro": "8de6dbe6583f6517",
+      "desktop": "a343d0e8bea77325",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_cardRegistro": {
+      "maestro": "6b30f112ff28026c",
+      "desktop": "f2f2132f8d0f16f2",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "updateNavigationMenu": {
+      "maestro": "082402afc43c7c05",
+      "desktop": "f34e49d72dc79aed",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "route": {
+      "maestro": "ec4c9e1b4f07258f",
+      "desktop": "606ef2079e7df34b",
+      "motivo": "Menú lateral, migas y colores de la piel ERP. El enrutado y los grupos de vistas son los de Maestro."
+    },
+    "scrollAlInicio": {
+      "maestro": "propio",
+      "desktop": null,
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_abrirSubmenuRegistros": {
+      "maestro": "f2e0f385066c20b3",
+      "desktop": "f31e89ae1e611c7b",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_ensurePdfJs": {
+      "maestro": "585dbb016fa1eede",
+      "desktop": "1c4580606924767d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "renderAgenda": {
+      "maestro": "cce6c0d70645a1f5",
+      "desktop": "932512c24f9bde39",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "(resto)": {
+      "maestro": "e6a4bd13e7fcc26e",
+      "desktop": "dcd3069536b594b9",
+      "motivo": "Menú lateral, migas y colores de la piel ERP. El enrutado y los grupos de vistas son los de Maestro."
+    },
+    "_setupHeaderExtras": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderBreadcrumbs": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_crumbTabLabel": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_crumbSubLabel": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_buscarGlobal": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Función útil también en Maestro. Pendiente de decidir si se lleva a la cabecera móvil."
+    },
+    "_contarAlertas": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Función útil también en Maestro. Pendiente de decidir si se lleva a la cabecera móvil."
+    },
+    "_renderAlertasBell": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Función útil también en Maestro. Pendiente de decidir si se lleva a la cabecera móvil."
+    },
+    "_setupSidebar": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_toggleSidebar": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_setSidebarCollapsed": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_adaptSidebarToBreakpoint": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderSidebarNav": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_getGroupCollapsed": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_setGroupCollapsed": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_toggleSidebarGroup": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderSidebarStatus": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_expandSidebarGroup": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_collapseAllSidebarGroups": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_updateSidebarNavigation": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_recolocarMarcoRegistro": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_recolocarToggleVista": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_contenedorReal": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "aplicarFiltrosListado": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "aplicarFiltrosListadoAuto": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_sincronizarVisibilidadFiltros": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "aplicarVerMas": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "aplicarVerMasAuto": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_recordarFoco": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_restaurarFoco": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_observarVerMas": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guide-manager.js": {
+    "_positionPopover": {
+      "maestro": "7d25f2aadd52e364",
+      "desktop": "7f9d65067ffc5dbf",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_resumeAfterWizard": {
+      "maestro": "ce99a556b9730754",
+      "desktop": "2385149956a06f7e",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_goToStep": {
+      "maestro": "f7a0d4ddce008c6e",
+      "desktop": "1d738b5137a45191",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "(resto)": {
+      "maestro": "d47181900bc113a5",
+      "desktop": "4c6484660fb172ee",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_remapTarget": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_remapOne": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_resolveTarget": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/module-colors.js": {
+    "(resto)": {
+      "maestro": "066ffafde6f65da5",
+      "desktop": "11bafb12a5ad243e",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/purchase-manager.js": {
+    "txTieneProducto": {
+      "maestro": "28ebf58a66b290d5",
+      "desktop": "ca6ba96b54d3e551",
+      "motivo": "Compra del soporte por Microsoft Store; Maestro usa Google Play."
+    },
+    "(resto)": {
+      "maestro": "6f05d93cdaff0087",
+      "desktop": "a4fdd340f9bc7d4e",
+      "motivo": "Compra del soporte por Microsoft Store; Maestro usa Google Play."
+    },
+    "sinPuenteDeSoporte": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Compra del soporte por Microsoft Store; Maestro usa Google Play."
+    },
+    "comprarSoporteEnStore": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Compra del soporte por Microsoft Store; Maestro usa Google Play."
+    },
+    "restaurarSoporteEnStore": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Compra del soporte por Microsoft Store; Maestro usa Google Play."
+    }
+  },
+  "js/views/manuales-view.js": {
+    "render": {
+      "maestro": "c664b55f4de25a5a",
+      "desktop": "f6fbd3912ad49ef6",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_escAttr": {
+      "maestro": "propio",
+      "desktop": null,
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderLista": {
+      "maestro": "propio",
+      "desktop": null,
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_abrirManual": {
+      "maestro": "120bd4f7aba25cc4",
+      "desktop": "8a39c24e03cdefc5",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "(resto)": {
+      "maestro": "2ef3b7e39adc8129",
+      "desktop": "f077253f98cd36c3",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_exportarActual": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/views/produccion-view.js": {
+    "_cambiarTab": {
+      "maestro": "c5cef820120bd3c1",
+      "desktop": "fdf4ea66857ca707",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderSeccion": {
+      "maestro": "29e8f7af4cec8f04",
+      "desktop": "9c43038ad2c2cb94",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderLeche": {
+      "maestro": "d585ed558de8cb99",
+      "desktop": "66ec5f8525998c44",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderLecheSubTab": {
+      "maestro": "c0b10d22d062483f",
+      "desktop": "21754e3aa71a9133",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderLecheTanques": {
+      "maestro": "a71a75997ceb5f8f",
+      "desktop": "324b97838326055d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    },
+    "_renderLecheGraficos": {
+      "maestro": null,
+      "desktop": "propio",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-carne.js": {
+    "(resto)": {
+      "maestro": "f004fea193a5afcd",
+      "desktop": "98e40a025e0e1573",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-compradores.js": {
+    "(resto)": {
+      "maestro": "77d78cfe18e4f8fd",
+      "desktop": "4889a88fc018de71",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-contratos.js": {
+    "(resto)": {
+      "maestro": "0857f4f15e44bf94",
+      "desktop": "8a289c3d85730d26",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-leche.js": {
+    "(resto)": {
+      "maestro": "c6ea3a4e50d48d2a",
+      "desktop": "9045948411e03f5f",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-panoramica.js": {
+    "(resto)": {
+      "maestro": "4c69a36786cbeeac",
+      "desktop": "ec1920fbdab7c5f2",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/comer-transportistas.js": {
+    "(resto)": {
+      "maestro": "4919f7f0d2914714",
+      "desktop": "b533f7fe98baebd7",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-explotacion.js": {
+    "(resto)": {
+      "maestro": "cbd947d6368eae86",
+      "desktop": "2627db97661dd9ba",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-fitosanitarios.js": {
+    "(resto)": {
+      "maestro": "50167b9891815132",
+      "desktop": "5940a713baf7d62d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-gastos.js": {
+    "(resto)": {
+      "maestro": "b9f49090eeece5bb",
+      "desktop": "8418f71a59efe933",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-lacteo.js": {
+    "(resto)": {
+      "maestro": "5feecb66d1259e26",
+      "desktop": "39797f97028aa614",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-panoramica.js": {
+    "(resto)": {
+      "maestro": "b7b390bc9a3e2831",
+      "desktop": "ec1c59511c053482",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-proveedores.js": {
+    "(resto)": {
+      "maestro": "e92ff7b246fee51d",
+      "desktop": "130ac6db94639acc",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-silos.js": {
+    "(resto)": {
+      "maestro": "bf6980aa7d1f4d0f",
+      "desktop": "7b2d0c0194b3f1fd",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/expro-tramites.js": {
+    "(resto)": {
+      "maestro": "d2c213bca1455733",
+      "desktop": "9fa92c5ef125e48d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/gegan-animales.js": {
+    "(resto)": {
+      "maestro": "cb4db13536869002",
+      "desktop": "35258b0891551e62",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/gegan-panoramica.js": {
+    "(resto)": {
+      "maestro": "92a0919ffd3075d8",
+      "desktop": "96f3b75de322c30d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/gegan-patrimonio.js": {
+    "(resto)": {
+      "maestro": "0649d767edc14bee",
+      "desktop": "d6474eb0d4b901a2",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/gegan-rebanos.js": {
+    "(resto)": {
+      "maestro": "5a64f76b16b8c5ce",
+      "desktop": "b6c7a995fdec7cc6",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/gegan-zonas.js": {
+    "(resto)": {
+      "maestro": "fd71735d0ed5da25",
+      "desktop": "6bf7c7813f51f75e",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "js/guides/onboarding-primeros-pasos.js": {
+    "(resto)": {
+      "maestro": "d77839721ea96509",
+      "desktop": "8fba0c697c910d50",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "css/design-tokens.css": {
+    "(archivo)": {
+      "maestro": "8837f9cb6f0542dc",
+      "desktop": "af7656431e5d692d",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "css/erp-sidebar.css": {
+    "(archivo)": {
+      "maestro": "528527600fa1c99e",
+      "desktop": "79c52c40404e7120",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  },
+  "css/erp-overrides.css": {
+    "(archivo)": {
+      "maestro": "5e48e6d90f330d4a",
+      "desktop": "450f55fae30ff84a",
+      "motivo": "Propio de la piel ERP o de la plataforma Windows. Revisado el 16/12/2026."
+    }
+  }
+}

@@ -55,9 +55,49 @@ async fn comprar_complemento(ventana: tauri::Window, store_id: String) -> Result
     .map_err(|e| format!("Fallo interno al abrir la compra: {e}"))?
 }
 
+/// Direccion de la PWA que publicaba la Store antes de esta aplicacion. Es fija:
+/// el frontend solo puede pedir que se abra, nunca elegir que se abre.
+#[cfg(windows)]
+const URL_VERSION_ANTERIOR: &str = "https://sadockdog.github.io/livestock-pwa-msix/?trasladar=1";
+
+/// Edge estable, donde la Store instalaba la PWA. `start msedge` no sirve: si el
+/// equipo tiene tambien Edge Beta o Dev puede abrir ese, que guarda sus datos aparte.
+#[cfg(windows)]
+fn edge_estable() -> Option<std::path::PathBuf> {
+    ["ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .map(|base| std::path::PathBuf::from(base).join(r"Microsoft\Edge\Application\msedge.exe"))
+        .find(|ruta| ruta.is_file())
+}
+
+/// Abre la version anterior en Microsoft Edge para que el usuario descargue su copia.
+///
+/// La PWA de la Store guardaba los datos en el perfil «Default» de Edge, asi que
+/// se pide ese perfil: en el ultimo usado podrian no estar.
+#[tauri::command]
+fn abrir_version_anterior() -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let edge = edge_estable().ok_or("No se encontro Microsoft Edge")?;
+        // Sin esperar: Edge puede seguir abierto mucho despues.
+        std::process::Command::new(edge)
+            .args(["--profile-directory=Default", URL_VERSION_ANTERIOR])
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("No se pudo abrir Microsoft Edge: {e}"))
+    }
+    #[cfg(not(windows))]
+    Err("Solo disponible en Windows".into())
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![obtener_store_id_key, comprar_complemento])
+        .invoke_handler(tauri::generate_handler![
+            obtener_store_id_key,
+            comprar_complemento,
+            abrir_version_anterior
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

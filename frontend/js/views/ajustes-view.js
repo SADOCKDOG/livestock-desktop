@@ -266,6 +266,11 @@ const AjustesView = {
   async _pintarLicencia() {
     const caja = document.getElementById('soporte-licencia');
     if (!caja || !window.SupportAPI) return;
+    if (window.SupportAPI.esOAuthNativo()) {
+      await window.SupportAPI.refrescarEstadoQa().catch(() => {});
+      if (caja.isConnected) caja.innerHTML = window.SoporteView.avisoQa();
+      return;
+    }
 
     if (!window.SupportAPI.tieneSesion()) {
       caja.innerHTML = this._tarjetaLicencia({
@@ -365,6 +370,7 @@ const AjustesView = {
    * historial si algun dia falla la identidad derivada de la compra.
    */
   async editarCorreoSoporte() {
+    if (window.SupportAPI?.esOAuthNativo()) return;
     // `prompt` lo expone Confirm, no ModalManager.
     if (!window.Confirm || !window.Confirm.prompt || !window.SupportAPI) return;
 
@@ -808,3 +814,8 @@ const AjustesView = {
 };
 
 window.AjustesView = AjustesView;
+
+window.addEventListener('soporte-qa-estado', () => {
+  const caja = document.getElementById('soporte-licencia');
+  if (caja) window.SoporteView.conservarFocoQa(caja, () => { caja.innerHTML = window.SoporteView.avisoQa(); });
+});
