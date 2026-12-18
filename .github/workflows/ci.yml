@@ -43,6 +43,8 @@ jobs:
             }
             console.log('search-index.json OK:', idx.documentos.length, 'docs');
           "
+      - name: Run unit tests (scripts/*.test.cjs)
+        run: node --test scripts/*.test.cjs
 
   tauri-check:
     name: Tauri Rust check (Windows)
