@@ -13,7 +13,7 @@
       <a href="index.html" class="back-link" aria-label="Volver al indice">&larr;</a>
       <div class="title-block">
         <h1>Guia: Exportacion PDF / Excel / CSV</h1>
-        <p class="version">DocumentViewer comun — Excel multi-hoja — CSV SIGGAN 8 secciones — XML REGA</p>
+        <p class="version">PDF — Excel — CSV del Cuaderno Digital y exportaciones — XML REGA</p>
       </div>
     </div>
   </header>
@@ -30,8 +30,8 @@
         <tbody>
           <tr><td>PDF</td><td>Albaranes, Facturas, Informes, Documentos legales, Cuaderno digital</td><td><code>DocumentViewer</code> + <code>App.imprimirAlbaran()</code> / <code>App.imprimirFactura()</code></td><td>Todos (Free/Premium)</td></tr>
           <tr><td>Excel (.xlsx)</td><td>Informes multi-hoja, Listados grandes, Analisis financiero</td><td>SheetJS (xlsx), multi-hoja por categoria/sub-tab</td><td>Solo Premium</td></tr>
-          <tr><td>CSV SIGGAN</td><td>Cuaderno digital 8 secciones, Movimientos, Censo, Crotales</td><td>ZIP 8 CSV + README, validacion pre-flight</td><td>Solo Premium</td></tr>
-          <tr><td>XML REGA</td><td>Declaracion censal, Pedido crotales, Notificaciones</td><td>Esquema oficial Junta Andalucia / CCAA</td><td>Todos</td></tr>
+          <tr><td>CSV</td><td>Cuaderno Digital y exportaciones independientes de REGA, movimientos y producción</td><td>Los formatos y campos dependen de la acción elegida; no se genera un ZIP de ocho CSV en el flujo revisado</td><td>Consulta la disponibilidad indicada en la aplicación</td></tr>
+          <tr><td>XML</td><td>Exportación REGA</td><td>Se descarga junto con el CSV de censo desde Informes → Exportación Oficial</td><td>Consulta la disponibilidad indicada en la aplicación</td></tr>
         </tbody>
       </table>
     </section>
@@ -101,34 +101,16 @@
 
     <section class="module-section">
       <div class="section-header">
-        <span class="section-badge badge-orange">CSV SIGGAN</span>
-        <h2>4. Cuaderno Digital — Exportacion ZIP 8 CSV (Solo Premium)</h2>
+        <span class="section-badge badge-orange">Cuaderno Digital</span>
+        <h2>4. Exportaciones de Cuaderno y exportación oficial</h2>
       </div>
 
-      <h3>4.1 Acceso</h3>
-      <ul class="feature-list">
-        <li>Ajustes > Asistente Configuracion > <strong>Exportar Cuaderno Digital</strong></li>
-        <li>O Informes > Categoria Libros > Sub-tab cualquiera > Boton "Exportar Cuaderno Digital"</li>
-      </ul>
-
-      <h3>4.2 Contenido ZIP</h3>
-      <ol class="step-list">
-        <li><code>TRATAMIENTOS.csv</code></li>
-        <li><code>VACUNACIONES.csv</code></li>
-        <li><code>CENSO_ANUAL.csv</code></li>
-        <li><code>CROTALES.csv</code></li>
-        <li><code>MOVIMIENTOS.csv</code></li>
-        <li><code>SANEAMIENTOS.csv</code></li>
-        <li><code>FITOSANITARIOS.csv</code></li>
-        <li><code>AGENDA.csv</code> (complementaria)</li>
-        <li><code>README.md</code> — Instrucciones importacion SIGGAN/BADIGEX/SIA/PIGGAN, version app, fecha</li>
-      </ol>
-
-      <h3>4.3 Validacion Pre-Flight (Bloqueante)</h3>
-      <p>Ver Modulo 06, Seccion 4.2. Exportacion BLOQUEADA si falla: REGA, ADSG, NIF, Lotes medicamentos, Crotales 15d, Guias oficiales, REGA destino.</p>
-
-      <h3>4.4 Nombrado ZIP</h3>
-      <p><code>CUADERNO_DIGITAL_{REGA}_{YYYYMMDD}.zip</code></p>
+      <p>La pantalla <strong>Cuaderno Digital</strong> ofrece acciones separadas para generar el PDF, exportar un CSV etiquetado SIGGAN e imprimir. No confundas esas acciones con las exportaciones oficiales de Informes; son pantallas y formatos distintos.</p>
+      <h3>4.1 Acceso al Cuaderno Digital</h3>
+      <p>En la navegación móvil, abre <strong>Más → Cuaderno Digital</strong> (<code>#/cuaderno</code>). En Piel ERP de escritorio, abre <strong>Informes y Doc → Cuaderno Digital</strong>. En la pantalla están disponibles <strong>Exportar PDF Completo</strong>, <strong>Exportar CSV (SIGGAN)</strong> e <strong>Imprimir</strong>. El PDF y el CSV no contienen exactamente las mismas secciones ni los mismos campos.</p>
+      <h3>4.2 Exportación Oficial desde Informes</h3>
+      <p>Abre <strong>Informes → Libros → Exportar</strong> (<code>#/informes?cat=libros&amp;tab=exportar</code>). La pantalla presenta descargas distintas para REGA (CSV y XML), movimientos (CSV), producción (CSV) y una acción «Todo» que las ejecuta en conjunto. La validación previa informa de problemas de datos antes de continuar; no implica que el resultado haya sido aceptado por una administración o sistema externo.</p>
+      <p>No se debe asumir que el CSV del Cuaderno Digital o la acción «Todo» generan un ZIP de ocho CSV ni que un archivo es importable en SIGGAN/BADIGEX/PIGGAN sin verificar el formato y los requisitos con el organismo correspondiente.</p>
     </section>
 
     <section class="module-section">
@@ -198,7 +180,7 @@ if (navigator.canShare && navigator.canShare({files: [pdfFile]})) {
         <thead><tr><th>Perfil</th><th>PDF</th><th>Excel</th><th>CSV SIGGAN (ZIP)</th><th>XML REGA</th></tr></thead>
         <tbody>
           <tr><td>Ganadero FREE (Android)</td><td>Si (Albaranes, Facturas, Docs legales)</td><td>No</td><td>No</td><td>Si (Censo, Crotales, Notificaciones)</td></tr>
-          <tr><td>Ganadero PREMIUM (Android)</td><td>Si (Todos + Informes)</td><td>Si (Multi-hoja Informes)</td><td>Si (Cuaderno Digital 8 CSV)</td><td>Si (Todos)</td></tr>
+          <tr><td>Ganadero PREMIUM (Android)</td><td>Si (Todos + Informes)</td><td>Si (Multi-hoja Informes)</td><td>Revisa las opciones disponibles en Cuaderno Digital e Informes; no se genera el ZIP de ocho CSV descrito anteriormente</td><td>Consulta la disponibilidad indicada en la aplicación</td></tr>
           <tr><td>Tecnico / Veterinario</td><td>Si (Recibe via Share)</td><td>Si (Recibe via Share)</td><td>Si (Importa en SIGGAN/BADIGEX)</td><td>Si (Importa en CCAA)</td></tr>
           <tr><td>PWA / MSIX Desktop</td><td>Si (Todos)</td><td>Si (Todos - build FREE incluye codigo)</td><td>Si (Todos - build FREE incluye codigo)</td><td>Si (Todos)</td></tr>
         </tbody>

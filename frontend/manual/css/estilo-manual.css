@@ -50,6 +50,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -59,6 +60,7 @@ body {
   line-height: var(--manual-line-height);
   color: var(--manual-text);
   background: var(--manual-bg);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -84,6 +86,7 @@ code {
   background: var(--manual-surface-hover);
   padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
 }
 
 pre { margin: 1em 0; overflow: auto; }
@@ -734,8 +737,9 @@ img { max-width: 100%; height: auto; display: block; }
   .demo-grid { grid-template-columns: 1fr; }
   .flags-grid { grid-template-columns: 1fr; }
   .section-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-  .feature-table { font-size: 0.8rem; }
+  .feature-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 0.8rem; }
   .feature-table th, .feature-table td { padding: 0.5rem; }
+  .feature-table td:first-child { white-space: normal; }
   .premium-table { font-size: 0.75rem; }
   .premium-table th, .premium-table td { padding: 0.5rem; }
   .icon { width: 20px; height: 20px; }

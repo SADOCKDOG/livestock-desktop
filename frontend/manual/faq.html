@@ -98,7 +98,7 @@
         <dd>Son <strong>Alertas de Supresion SIEMPRE VISIBLES</strong> (normativa critica, NO se ocultan por flags).<br><strong>Rojo:</strong> Supresion LECHE (prohibidoLeche + diasRetiroLeche > 0).<br><strong>Verde Lima:</strong> Supresion CARNE (prohibidoCarne + diasRetiroCarne > 0).<br>Se activan al registrar Tratamiento (Wizard Paso 2: dias retiro). Bloquean Venta Masiva y Albaran Leche.</dd>
 
         <dt>¿Como registro un tratamiento?</dt>
-        <dd>Ganaderia > Sanidad (purpura) > Tratamientos > + Nuevo > Wizard 3 pasos: 1.Animal/Rebaño, Producto, Lote (oblig), Via, Dosis, Veterinario+Colegiado+NIF, Receta. 2.Dias retiro CARNE, Dias retiro LECHE (auto-calcula supresion). 3.Confirmacion con alerta visible. Auto: Actualiza animal, EventBus -> alertas en vivo.</dd>
+        <dd>Abre el asistente de tratamiento desde Sanidad. Consta de dos pasos: en el primero se introducen los datos principales del tratamiento y en el segundo se completan los datos adicionales, incluidos los periodos de supresión cuando correspondan. Los campos y su obligatoriedad se indican en el formulario. La pantalla de confirmación muestra el resumen antes de guardar.</dd>
 
         <dt>¿Que es el Botiquin FEFO?</dt>
         <dd>First Expired, First Out. Inventario farmacos ordenado por caducidad. Badges: Vigente >90d (verde), 30-90d (ambar), <30d (rojo pulsing), Caducado (rojo fijo). Stock minimo configurable. Entrada/Salida stock genera gasto Sanidad. Alertas Dashboard 30/15/7/1 dias.</dd>
@@ -140,13 +140,13 @@
 
       <dl class="faq">
         <dt>¿Que informes tengo disponibles?</dt>
-        <dd>#/informes > 5 Categorias (Sidebar):<br><strong>General (Purpura):</strong> Dashboard, Resumen Finca, Censo, Produccion, Finanzas, Sanidad, Reproduccion, Trazabilidad.<br><strong>GeGan (Verde):</strong> Animales, Rebanos, Patrimonio, Zonas, Sanidad, Movimientos, Alertas, KPIs Globales.<br><strong>ExPro (Azul):</strong> Ordeños, Pesajes, Entregas Tanque, Albaranes Leche, Analiticas, Balance Lacteo, Control Lechero, Silos, Graficos (5 Chart.js).<br><strong>CoMer (Oro):</strong> Ventas Carne, Entregas Leche, Compradores, Transportistas, Contratos, Albaranes/Facturas, KPIs Financieros.<br><strong>Libros (Naranja):</strong> 8 Sub-tabs = 8 CSV SIGGAN: Tratamientos, Vacunaciones, Censo, Crotales, Movimientos, Saneamientos, Fitosanitarios, Agenda.</dd>
+        <dd>La pantalla <code>#/informes</code> organiza sus informes en cinco categorías: General, GeGan, ExPro, CoMer y Libros. Sus pestañas muestran informes y opciones propias; no equivalen a los módulos de gestión ni a una lista de archivos CSV. Para conocer las opciones disponibles, abre la categoría correspondiente en la aplicación.</dd>
 
         <dt>¿Como exporto a Excel?</dt>
         <dd>Solo PREMIUM. InformesView > Boton "Exportar Excel" (header). Genera multi-hoja: 1 hoja por sub-tab activa + hoja "Resumen" KPIs. Nombrado: INFORMES_{CAT}_{SUBCAT}_{YYYYMMDD}.xlsx.</dd>
 
         <dt>¿Como genero el Cuaderno Digital (CSV SIGGAN)?</dt>
-        <dd>Solo PREMIUM. Ajustes > Asistente > Exportar Cuaderno Digital O Informes > Libros > Exportar.<br><strong>Pre-flight BLOQUEANTE:</strong> REGA valido, ADSG completa, NIF titular/veterinarios, Lotes medicamentos, Crotales 15d, Guias oficiales, REGA destino.<br>Genera ZIP: CUADERNO_DIGITAL_{REGA}_{YYYYMMDD}.zip con 8 CSV + README.md. Listo para importar SIGGAN/BADIGEX/SIA/PIGGAN.</dd>
+        <dd>Abre <strong>Cuaderno Digital</strong> desde Más en la navegación móvil o desde Informes y Doc en Piel ERP. Allí puedes generar un PDF, exportar un CSV (SIGGAN) e imprimir. Son acciones separadas de <strong>Informes → Libros → Exportar</strong>, donde hay descargas de REGA, movimientos y producción. No se genera el ZIP de ocho CSV descrito en versiones anteriores de esta guía; comprueba el contenido y los requisitos antes de utilizar un archivo ante un sistema externo.</dd>
 
         <dt>¿Por que no me deja imprimir en Android?</dt>
         <dd><strong>NUNCA uses window.open() o window.print() en Capacitor Android WebView (SIEMPRE FALLA).</strong> Usa <strong>DocumentViewer</strong> (componente unificado): Abre PDF en full-screen con botones Compartir (Web Share API), Imprimir (nativo), Descargar, Cerrar. Funciona en PWA, Android, Electron, Desktop.</dd>

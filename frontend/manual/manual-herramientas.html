@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herramientas y soporte — Manual LIVESTOCK MANAGER</title>
+  <link rel="stylesheet" href="css/estilo-manual.css">
+  <link rel="stylesheet" href="../css/design-tokens.css">
+</head>
+<body>
+  <header class="manual-header">
+    <div class="header-content">
+      <a href="index.html" class="back-link" aria-label="Volver al índice">&larr;</a>
+      <div class="title-block">
+        <h1>Herramientas y soporte</h1>
+        <p class="version">Ajustes · Agenda · Importaciones · Copias de seguridad · Soporte asistido por IA</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="module-toc" aria-label="Tabla de contenidos">
+    <ul>
+      <li><a href="#navegacion">1. Navegación Herramientas</a></li>
+      <li><a href="#ajustes">2. Ajustes</a></li>
+      <li><a href="#seguridad">3. Sistema, seguridad y copias</a></li>
+      <li><a href="#rfid">4. Importar RFID desde Excel</a></li>
+      <li><a href="#agenda">5. Agenda</a></li>
+      <li><a href="#zonas">6. Tema relacionado: Zonas y SIGPAC (en Ganadería / Finca)</a></li>
+      <li><a href="#soporte">7. Soporte con asistencia por IA</a></li>
+      <li><a href="#pendiente">8. Verificación pendiente</a></li>
+    </ul>
+  </nav>
+
+  <main class="manual-main">
+    <section id="navegacion" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-info">Navegación</span>
+        <h2>1. Grupo Herramientas</h2>
+        <p class="section-desc">En la piel ERP, el grupo «Herramientas» del menú lateral contiene Ajustes, Importar RFID y Agenda. La navegación del grupo se define en <code>js/erp-shell.js</code> y las rutas se resuelven en <code>js/app.js</code>, compartiendo árbol de navegación y vistas base entre el Maestro web/Android y la piel ERP (Tauri); cualquier diferencia visual o de integración nativa depende de cada plataforma.</p>
+      </div>
+      <table class="feature-table">
+        <thead><tr><th>Entrada</th><th>Ruta</th><th>Vista/controlador</th></tr></thead>
+        <tbody>
+          <tr><td>Ajustes</td><td><code>#/ajustes</code></td><td><code>AjustesView</code></td></tr>
+          <tr><td>Importar RFID</td><td><code>#/importar-rfid</code></td><td><code>ImportadorRFIDView</code></td></tr>
+          <tr><td>Agenda</td><td><code>#/agenda</code></td><td><code>AgendaView</code></td></tr>
+        </tbody>
+      </table>
+      <p>En Android puede cambiar la ubicación visual de la navegación. Las direcciones anteriores identifican las rutas de la aplicación, no una posición fija en pantalla.</p>
+    </section>
+
+    <section id="ajustes" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-orange">Ajustes</span>
+        <h2>2. Ajustes</h2>
+        <p class="section-desc">La pantalla <code>#/ajustes</code> reúne tarjetas de administración de la finca y de la aplicación. Las opciones dependen de que haya una finca activa y del plan/licencia.</p>
+        <div class="route-info"><code>js/views/ajustes-view.js</code></div>
+      </div>
+      <table class="feature-table">
+        <thead><tr><th>Sección visible</th><th>Acciones verificadas</th></tr></thead>
+        <tbody>
+          <tr><td>Livestock Manager FREE (si corresponde)</td><td>Acceso a la opción para actualizar a Premium.</td></tr>
+          <tr><td>Sistema y Seguridad</td><td>Resumen de configuración y acceso a «Gestionar Sistema» (<code>#/sistema</code>).</td></tr>
+          <tr><td>Finca activa</td><td>Consultar nombre, REGA, CCAA y número de animales; editar datos o abrir «Zonas / Parcelas».</td></tr>
+          <tr><td>Mis fincas</td><td>Activar otra finca; en Premium, abrir el formulario de nueva finca.</td></tr>
+          <tr><td>Sanidad ganadera (ADSG)</td><td>Crear o editar una ADSG.</td></tr>
+          <tr><td>Objetivos de explotación</td><td>Editar GMD y fertilidad; los valores se guardan al cambiar el campo.</td></tr>
+          <tr><td>Especies y razas</td><td>Añadir y eliminar especies configuradas.</td></tr>
+          <tr><td>Configuración de alertas</td><td>Activar o desactivar alertas sanitarias, de trazabilidad y PAC.</td></tr>
+          <tr><td>Guías interactivas</td><td>Activarlas/desactivarlas o reiniciar su estado de vistas.</td></tr>
+          <tr><td>Ayuda y soporte</td><td>Abrir el manual, el panel/formulario de soporte o «Mis incidencias»; consultar el estado de licencia de soporte.</td></tr>
+        </tbody>
+      </table>
+      <p>La pantalla Ajustes no contiene los controles de exportación e importación del backup: están en <strong>Ajustes → Gestionar Sistema → Seguridad</strong>.</p>
+    </section>
+
+    <section id="seguridad" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-purple">Sistema</span>
+        <h2>3. Sistema, seguridad y copias de seguridad</h2>
+        <p class="section-desc">Abre Ajustes → Gestionar Sistema. La pantalla <code>#/sistema</code> tiene tres pestañas: Interfaz, Seguridad y Auditoría.</p>
+        <div class="route-info"><code>js/views/config-sistema-view.js</code> · <code>App.exportBackup()</code> · <code>App.importBackup(event)</code></div>
+      </div>
+      <h3>3.1 Interfaz</h3>
+      <p>Permite configurar el modo oscuro y, en modo claro, su paleta; mostrar textos de contexto; elegir listados en tarjetas o tabla; configurar retroiluminación (incluido su asistente avanzado); formato de fecha, moneda y color de acento.</p>
+      <h3>3.2 Seguridad</h3>
+      <ul class="feature-list">
+        <li><strong>Exportar:</strong> disponible en Premium. Genera un JSON con los almacenes de datos locales y metadatos de versión, base y fecha. En Android intenta guardar en caché y abrir el diálogo para compartir; en navegador/escritorio descarga el archivo. El nombre incluye la fecha.</li>
+        <li><strong>Importar:</strong> disponible en Premium. Selecciona un JSON válido que contenga fincas y estructura compatible. En esta pantalla la restauración inserta/actualiza registros por sus identificadores en los almacenes presentes en el archivo; no vacía de forma general los almacenes antes de importar. Al finalizar, la aplicación selecciona la finca cuando solo hay una y recarga.</li>
+        <li><strong>Backup automático al cerrar sesión:</strong> hay una preferencia para activarlo. Esta revisión confirma el control, no valida de extremo a extremo cuándo ni dónde se crea el archivo automático; no lo tomes como sustituto de exportar una copia manual comprobable.</li>
+        <li><strong>Limpiar Caché del Sistema:</strong> acción de mantenimiento que solicita confirmación.</li>
+      </ul>
+      <h3>3.3 Auditoría</h3>
+      <p>Muestra registros de actividad disponibles para la finca activa, hasta los últimos 50 eventos. Si no puede leerlos, la vista ofrece reintentar.</p>
+      <p class="callout callout-warning"><strong>Importación de backup:</strong> guarda primero una copia actual y verifica el archivo de origen. Como la importación puede sobrescribir registros con el mismo identificador y también añadir registros, no la uses con un archivo de procedencia o versión desconocida. La importación desde esta pestaña no es la misma interfaz que la restauración guiada del asistente de configuración.</p>
+    </section>
+
+    <section id="rfid" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-success">RFID</span>
+        <h2>4. Importar RFID desde Excel</h2>
+        <p class="section-desc">La pantalla <code>#/importar-rfid</code> importa registros de pesadas, producción de leche, tratamientos sanitarios o partos desde archivos Excel/CSV compatibles. Los animales deben existir previamente y estar dados de alta con su crotal.</p>
+        <div class="route-info"><code>js/views/importador-rfid-view.js</code> · <code>js/importador-rfid.js</code></div>
+      </div>
+      <ol class="step-list">
+        <li>Pulsa «Seleccionar archivo Excel» y elige un archivo <code>.xlsx</code>, <code>.xls</code> o <code>.csv</code> exportado por un lector/software compatible.</li>
+        <li>La aplicación lee la primera hoja, analiza sus cabeceras y filas, e intenta detectar el tipo de importación. Si no puede distinguirlo, muestra un selector para elegirlo.</li>
+        <li>Revisa el tipo seleccionado y pulsa «Importar».</li>
+        <li>Espera a que termine el progreso. El resumen indica registros correctos y, si los hay, filas con error y su motivo.</li>
+      </ol>
+      <table class="feature-table">
+        <thead><tr><th>Tipo</th><th>Datos requeridos/reconocidos</th><th>Destino</th></tr></thead>
+        <tbody>
+          <tr><td>Pesadas</td><td>Identificador del animal, fecha y peso positivo.</td><td>Registro de pesaje.</td></tr>
+          <tr><td>Producción de leche</td><td>Identificador y fecha; litros AM, PM o total.</td><td>Registros de producción.</td></tr>
+          <tr><td>Tratamientos sanitarios</td><td>Identificador, fecha y tipo de tratamiento; medicamento y dosis son opcionales en el importador.</td><td>Registro sanitario; el animal debe tener rebaño asignado.</td></tr>
+          <tr><td>Partos</td><td>Identificador y fecha; reconoce crías vivas/muertas y/o machos/hembras.</td><td>Evento reproductivo del animal.</td></tr>
+        </tbody>
+      </table>
+      <p>El identificador debe corresponder a un animal ya existente en la explotación activa. No es una herramienta para dar de alta una lista genérica de crotales ni para conectar directamente un lector Bluetooth/NFC. Los encabezados se reconocen mediante alias, por lo que un archivo puede requerir ajustar sus columnas al formato esperado.</p>
+      <p>La ruta de entrada del importador es <code>#/importar-rfid</code>, no «Ajustes → Asistente de configuración». La lectura de crotales en el alta de animales, si está disponible en el dispositivo, es un flujo distinto.</p>
+    </section>
+
+    <section id="agenda" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-pink">Agenda</span>
+        <h2>5. Agenda</h2>
+        <p class="section-desc">La pantalla <code>#/agenda</code> muestra tareas de la finca activa. Puede mostrar el widget de tareas en otras vistas; el widget no sustituye a la Agenda completa.</p>
+        <div class="route-info"><code>js/views/agenda-view.js</code> · <code>js/services/agenda-service.js</code> · <code>js/views/wizards/wizard-tarea.js</code></div>
+      </div>
+      <h3>5.1 Filtros de módulo</h3>
+      <p>Las pestañas visibles son Todos, Animales, Rebaños, Sanidad, Carne y Leche. En el menú lateral ERP aparecen también como accesos anidados bajo Agenda. La vista filtra por módulo; no presenta un calendario mensual en esta pantalla.</p>
+      <h3>5.2 Estado y búsqueda</h3>
+      <ul class="feature-list">
+        <li>Alterna entre Pendientes y Completadas.</li>
+        <li>El campo de búsqueda permite buscar tarea, módulo o descripción; el selector de prioridad y el control de «ver más» forman parte de los filtros de listado generales.</li>
+        <li>Si no hay finca activa o no existen tareas para el filtro aplicado, se muestra el estado vacío correspondiente.</li>
+      </ul>
+      <h3>5.3 Acciones de tarea</h3>
+      <ul class="feature-list">
+        <li>«Nueva Tarea» abre el asistente de tarea.</li>
+        <li>Las tareas pendientes se pueden marcar como completadas; las completadas aparecen como «Hecho».</li>
+        <li>«Editar» vuelve a abrir el asistente con la tarea seleccionada.</li>
+        <li>«Eliminar» pide confirmación antes de borrar la tarea.</li>
+      </ul>
+      <p>Los filtros persistentes por URL y las notificaciones push no se dan por confirmados por esta auditoría: la vista recibe parámetros, pero el filtro visible se controla desde el estado de la propia vista.</p>
+    </section>
+
+    <section id="zonas" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-gold">Zonas</span>
+        <h2>6. Zonas y archivos SIGPAC/Catastro</h2>
+        <p class="section-desc">La gestión de zonas se abre desde el módulo Ganadería → Zonas o desde Ajustes → Finca activa → Zonas / Parcelas. En la vista de Zonas, la acción de importación abre <code>#/importar-zonas</code>.</p>
+      </div>
+      <p>La importación actual está orientada a PDF del Catastro: permite seleccionar varios PDF, analizarlos, revisar los datos extraídos y decidir qué registros incluir. Puede detectar grupos/duplicados y ofrecer opciones de resolución antes de guardar. La pantalla de zonas permite consultar, buscar y abrir el detalle de una zona; algunas acciones dependen de sus datos o estado.</p>
+      <p>Para los pasos de preparación y revisión del PDF, consulta <a href="manual-zonas.html">Importación de Zonas SIGPAC</a>. La guía existente contiene capturas históricas; contrasta siempre las etiquetas y botones con la versión instalada.</p>
+      <p>No se afirma aquí que cualquier PDF de SIGPAC/Catastro sea importable ni que la extracción garantice automáticamente superficie, cultivos o referencia correctos: verifica los datos antes de guardar.</p>
+    </section>
+
+    <section id="soporte" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-info">Soporte</span>
+        <h2>7. Soporte con asistencia por IA</h2>
+        <p class="section-desc">El soporte es un servicio independiente de la aplicación y requiere licencia activa y conexión a Internet. Se puede abrir desde Ajustes o desde el panel de soporte. La ruta de formulario es <code>#/soporte</code>; el historial del usuario está en <code>#/mis-incidencias</code>.</p>
+        <div class="route-info"><code>js/views/soporte-view.js</code> · <code>js/views/mis-incidencias-view.js</code> · <code>js/services/support-api.js</code></div>
+      </div>
+      <ol class="step-list">
+        <li>En «Contar una incidencia», describe qué ocurre y continúa para solicitar el borrador asistido por IA.</li>
+        <li>Revisa la incidencia estructurada y confirma antes de enviarla. La asistencia no sustituye tu revisión ni implica que cada sugerencia sea correcta.</li>
+        <li>Consulta «Mis incidencias» para ver el estado y las respuestas; abre una incidencia para leer su detalle. El propio módulo indica que las respuestas se consultan allí, no por correo.</li>
+      </ol>
+      <p>Para el detalle de activación, estados, conversación y comportamiento del agente, consulta el <a href="manual-soporte-ia.html">manual específico de Soporte técnico con IA</a>.</p>
+      <p>Si no hay licencia activa, la vista ofrece activar o restaurar la licencia. La compra/activación y la consulta de incidencias pueden requerir Internet. No se debe presentar la base de conocimiento del asistente como manual completo de la aplicación: su contenido y actualización se verifican por separado.</p>
+    </section>
+
+    <section id="pendiente" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-warning">Alcance</span>
+        <h2>8. Verificación pendiente</h2>
+      </div>
+      <ul class="feature-list">
+        <li>Comprobar visualmente en Android y en Tauri que los controles y textos de las vistas coinciden con este mapa; la fuente de lógica es compartida, pero esta auditoría documental no es una prueba de ejecución en ambos dispositivos.</li>
+        <li>Confirmar con archivos de ejemplo los esquemas de importación RFID admitidos y el tratamiento de errores por tipo.</li>
+        <li>Validar en una instalación de prueba el flujo de restauración de backup; no probar con datos reales porque la restauración puede afectar la información local.</li>
+        <li>Verificar mediante casos de prueba la ruta del PDF Catastro, los duplicados y las decisiones de actualización/omisión de zonas.</li>
+        <li>La búsqueda/indexación de este manual en el catálogo interno de la pantalla Manuales requiere un cambio separado en ese catálogo; aquí queda enlazado desde el índice web de <code>manual/index.html</code>.</li>
+      </ul>
+    </section>
+
+    <nav class="module-nav-bottom">
+      <a href="manual-zonas.html" class="nav-btn">&larr; Importación de Zonas</a>
+      <a href="index.html" class="nav-btn nav-btn-primary">Volver al índice general &rarr;</a>
+    </nav>
+  </main>
+  <footer class="manual-footer">
+    <p>LIVESTOCK MANAGER — Manual de Herramientas</p>
+    <p class="copyright">Guía común para las vistas compartidas por Android y la piel Tauri.</p>
+  </footer>
+</body>
+</html>

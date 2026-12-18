@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soporte técnico con IA — LIVESTOCK MANAGER</title>
+  <link rel="stylesheet" href="css/estilo-manual.css">
+  <link rel="stylesheet" href="../css/design-tokens.css">
+</head>
+<body>
+  <header class="manual-header">
+    <div class="header-content">
+      <a href="index.html" class="back-link" aria-label="Volver al índice">&larr;</a>
+      <div class="title-block">
+        <h1>Soporte técnico con IA</h1>
+        <p class="version">Acceso, incidencias, respuestas y seguimiento · Manual común Android y Tauri</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="manual-main">
+    <nav class="module-toc" aria-label="Contenido del manual">
+      <ul>
+        <li><a href="#acceso">1. Dónde encontrar Soporte</a></li>
+        <li><a href="#licencia">2. Licencia y activación</a></li>
+        <li><a href="#crear">3. Crear y enviar una incidencia</a></li>
+        <li><a href="#agente">4. Qué hace el agente automático</a></li>
+        <li><a href="#seguimiento">5. Historial y conversación</a></li>
+        <li><a href="#resolver">6. Propuesta de resolución</a></li>
+        <li><a href="#estados">7. Estados de una incidencia</a></li>
+        <li><a href="#limites">8. Límites y alcance comprobado</a></li>
+        <li><a href="#fuentes">Fuentes de implementación</a></li>
+      </ul>
+    </nav>
+
+    <section id="acceso" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-info">Navegación</span>
+        <h2>1. Dónde encontrar Soporte</h2>
+      </div>
+      <p>El soporte aparece en varios lugares. El acceso más directo es el bloque <strong>Soporte</strong> al pie del menú lateral: muestra el estado conocido de la licencia y el contador de respuestas nuevas. Al pulsarlo se abre un panel acoplado que permite seguir usando el resto de la aplicación.</p>
+      <ul class="feature-list">
+        <li><strong>Panel lateral:</strong> pestañas Nueva incidencia, Mis incidencias y Licencia. Puede cerrarse, minimizarse o maximizarse; se conserva la preferencia de tamaño del panel en el navegador de la aplicación.</li>
+        <li><strong>Ruta Soporte:</strong> <code>#/soporte</code>. Presenta la licencia si no hay acceso activo y, si lo hay, el formulario de una incidencia nueva.</li>
+        <li><strong>Ruta Mis incidencias:</strong> <code>#/mis-incidencias</code>. Lista los reportes anteriores y permite abrir cada conversación. También aparece como acceso en el menú de navegación y en Ajustes.</li>
+        <li><strong>Ajustes → Ayuda y soporte:</strong> muestra el estado conocido de la licencia y, con acceso activo, el correo de contacto. Desde ahí se puede abrir Soporte o Mis incidencias.</li>
+      </ul>
+      <p>El panel persistente y las rutas de pantalla son dos entradas al mismo cliente de soporte; ambas usan <code>SupportAPI</code>. La ruta de historial conserva el acceso de lectura con una sesión válida aunque la licencia haya caducado. Para abrir una incidencia nueva sí se requiere licencia activa.</p>
+    </section>
+
+    <section id="licencia" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-warning">Acceso</span>
+        <h2>2. Licencia y activación</h2>
+      </div>
+      <p>La licencia del soporte es independiente del desbloqueo Premium de la aplicación. La compra no se considera válida solo porque la tienda la haya completado: el cliente envía la prueba al backend, que comprueba la compra y emite una sesión de soporte.</p>
+      <ol class="step-list">
+        <li>Abre <strong>Soporte</strong> desde el pie lateral, o <strong>Ajustes → Ayuda y soporte → Soporte técnico</strong>.</li>
+        <li>Si no hay licencia activa, pulsa <strong>Activar soporte</strong>. Si ya la compraste, pulsa <strong>Ya la tengo</strong> para restaurar o volver a validar el derecho de compra.</li>
+        <li>Cuando la validación termina correctamente, se guarda la sesión y aparece el formulario de incidencias. Si la tienda o el backend no están disponibles, la app informa que no pudo activar o comprobar la licencia.</li>
+      </ol>
+      <div class="callout callout-info">
+        <strong>La activación depende de la plataforma:</strong> en Android el cliente usa Google Play; en la aplicación Tauri de Windows usa el puente nativo de Microsoft Store. La interfaz funcional de soporte es común, pero el mecanismo de compra no es idéntico.
+      </div>
+      <ul class="feature-list">
+        <li><strong>Android:</strong> el gestor de compras obtiene el recibo/token del complemento de soporte y lo envía a <code>POST /auth/verify-purchase</code> como plataforma Android.</li>
+        <li><strong>Tauri/Windows:</strong> <code>SoporteStore</code> invoca la compra nativa del complemento de Microsoft Store. El Worker prepara un ticket de compras; Tauri obtiene la Store ID key y el cliente la canjea en <code>POST /auth/verify-purchase</code> como plataforma Windows.</li>
+        <li><strong>Sesión y licencia:</strong> la sesión tiene caducidad propia. La licencia se comprueba por separado; si el servidor indica que caducó, el cliente intenta revalidar la compra una vez antes de dar el error.</li>
+        <li><strong>Comprobar ahora:</strong> en la pestaña Licencia del panel se puede volver a validar. Ajustes actualiza la información conocida al abrir la sección; si no hay conexión, puede quedar visible la última información guardada.</li>
+        <li><strong>Correo:</strong> se configura desde la licencia/Ajustes y es un dato de contacto opcional. No es el correo de la ficha de la explotación. El uso del correo para avisos fuera de la aplicación depende de la configuración operativa, que no se valida en este manual.</li>
+      </ul>
+      <p>En el código fuente del Maestro, el cliente usa la URL de producción del Worker por defecto y permite sustituirla mediante <code>SUPPORT_API_BASE</code>. La URL por defecto es un valor de configuración del código: esta auditoría no se conectó al servicio ni comprobó qué revisión está desplegada.</p>
+    </section>
+
+    <section id="crear" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-success">Nueva incidencia</span>
+        <h2>3. Crear y enviar una incidencia</h2>
+      </div>
+      <p>El envío tiene dos pantallas. La primera llamada a la IA genera un borrador, pero todavía no crea la incidencia en el historial del servidor ni el issue de seguimiento.</p>
+      <ol class="step-list">
+        <li>En <strong>Nueva incidencia</strong>, describe qué ocurre con tus palabras. El campo requiere al menos 10 caracteres.</li>
+        <li>Pulsa <strong>Continuar</strong>. El agente devuelve un borrador con título, descripción, severidad y, cuando los propone, pasos de reproducción y una posible causa.</li>
+        <li>Revisa y corrige el título, la descripción y cada paso. Este paso es importante: el texto que confirmes es el que se registra.</li>
+        <li>Pulsa <strong>Enviar incidencia</strong>. El backend crea el registro y comienza el procesamiento de la primera respuesta automática.</li>
+        <li>Al terminar, usa <strong>Ver mis incidencias</strong> para volver al historial, o <strong>Contar otra</strong> para iniciar un nuevo borrador.</li>
+      </ol>
+      <p>El contexto técnico que el cliente construye para el envío contiene versión de la app, plataforma, dispositivo y versión/sistema detectado del navegador o WebView. El formulario no adjunta capturas ni incluye automáticamente datos de animales o de la explotación en ese objeto de contexto.</p>
+      <p>El backend vuelve a limpiar los campos editados antes de guardarlos. Los borradores temporales caducan; si el servidor informa que el borrador venció, hay que volver a describir la incidencia.</p>
+    </section>
+
+    <section id="agente" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-purple">Agente automático</span>
+        <h2>4. Qué hace el agente automático</h2>
+      </div>
+      <p>Tras confirmar el envío, el backend crea el registro de seguimiento y lanza la primera respuesta del agente en segundo plano. La respuesta no bloquea la pantalla de confirmación; puede tardar en aparecer. Si la generación de IA falla o no aporta una respuesta útil, el código contempla publicar un acuse fijo. Si también falla la publicación del comentario, el equipo todavía puede ver el caso en la cola de soporte.</p>
+      <p>El agente intenta resumir lo entendido, sugerir comprobaciones realizables desde la app y pedir datos concretos si faltan. Sus instrucciones indican que no prometa arreglos ni plazos, no confirme por sí solo que exista un fallo y no invente rutas o funciones. Esas instrucciones son una pauta del modelo, no una validación automática de que cada pantalla citada exista.</p>
+      <h3>Fuente de conocimiento y por qué una respuesta puede ser incorrecta</h3>
+      <p>En la implementación local auditada, la base del agente está en <code>livestock-manager-support-api/src/services/conocimiento.ts</code>. Es una lista estática de fragmentos redactados en código; el servicio <code>conocimiento.ts</code> selecciona fragmentos por coincidencia de palabras y los añade a las instrucciones del agente. No se encontró una lectura automática de la carpeta <code>manual/</code>, del árbol actual de pantallas ni de la base de datos de la app.</p>
+      <p>Por tanto, el agente no dispone necesariamente del mapa completo y actualizado de módulos, submódulos, pestañas y contenidos de cada pantalla. Aunque las instrucciones le piden no inventar nombres o rutas, la respuesta generada puede seguir siendo incorrecta o repetir una sugerencia previa. Si la ruta que propone no existe o no resuelve la duda, contesta en el mismo hilo describiendo qué ocurre realmente y dónde lo has buscado; no hace falta aceptar la orientación automática como confirmación de un fallo.</p>
+      <p>La primera respuesta se identifica como <strong>Asistente automático</strong>. No significa que una persona ya haya revisado la incidencia. El equipo trabaja la incidencia en su sistema de seguimiento; la app muestra las respuestas y estados recibidos.</p>
+    </section>
+
+    <section id="seguimiento" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-info">Historial</span>
+        <h2>5. Historial y conversación</h2>
+      </div>
+      <ol class="step-list">
+        <li>Abre <strong>Mis incidencias</strong> desde el pie lateral, el panel, el menú o <strong>Ajustes → Ayuda y soporte</strong>.</li>
+        <li>El listado muestra título, fecha, estado y si hay respuestas nuevas. Pulsa una fila para cargar el detalle actualizado y el hilo.</li>
+        <li>Si el contenido no refleja un cambio reciente, usa <strong>Actualizar</strong> en la ruta <code>#/mis-incidencias</code> o vuelve a abrir el detalle para consultar el servidor.</li>
+        <li>Escribe en el campo del hilo y pulsa <strong>Enviar</strong> para añadir información a esa incidencia. El límite visible del campo es 2.000 caracteres. El backend aplica además un límite diario de mensajes según su configuración.</li>
+      </ol>
+      <p>Los mensajes muestran quién responde: <strong>Tú</strong>, <strong>Asistente automático</strong> o <strong>Equipo</strong>. La marca de respuesta nueva y el estado previamente visto se guardan localmente para presentar avisos; al cambiar de instalación esos indicadores locales pueden no acompañar al historial.</p>
+      <p>El historial y el detalle se consultan con sesión, no con licencia activa. El backend no entrega el número interno del issue de GitHub al usuario. Si se pierde la sesión, entra de nuevo en Soporte y valida/restaura la compra que corresponda.</p>
+    </section>
+
+    <section id="resolver" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-warning">Resolución</span>
+        <h2>6. Propuesta de resolución</h2>
+      </div>
+      <p>Cuando el equipo marca una incidencia como resuelta, la app presenta la pregunta <strong>¿Se ha resuelto tu problema?</strong>. Ese estado es una propuesta hasta que el usuario confirma que la solución funciona.</p>
+      <ul class="feature-list">
+        <li><strong>Sí, ya funciona:</strong> confirma la resolución y registra la confirmación del usuario. Si la incidencia ya está confirmada, el hilo queda cerrado desde la app; si el problema vuelve, se recomienda abrir una nueva.</li>
+        <li><strong>No, sigue fallando:</strong> envía un mensaje en el mismo hilo. El backend intenta reabrir el seguimiento y devuelve la incidencia a revisión; tras reaperturas repetidas puede marcarla en curso para atención humana.</li>
+      </ul>
+      <p>Si la resolución se propuso antes de que el equipo humano esté atendiendo, el agente puede proponer ese estado tras interpretar el mensaje del usuario. Si el caso ya figura en revisión o en curso, el agente puede responder, pero el código evita que cambie por su cuenta el estado que gestiona el equipo.</p>
+    </section>
+
+    <section id="estados" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-info">Estados</span>
+        <h2>7. Estados de una incidencia</h2>
+      </div>
+      <table class="feature-table">
+        <thead><tr><th>Estado mostrado</th><th>Qué indica según el cliente</th><th>Quién lo puede provocar</th></tr></thead>
+        <tbody>
+          <tr><td>Enviada</td><td>La incidencia se registró; todavía no aparece como analizada.</td><td>Se asigna al crearla.</td></tr>
+          <tr><td>Analizada</td><td>El asistente automático ha respondido; eso no acredita revisión humana.</td><td>El flujo de primera respuesta del agente.</td></tr>
+          <tr><td>En revisión</td><td>El equipo está mirando el caso o se reabrió para revisarlo.</td><td>El equipo o la reapertura del usuario.</td></tr>
+          <tr><td>En curso</td><td>El caso se trata como un fallo confirmado o requiere trabajo humano.</td><td>El equipo; también puede resultar de reaperturas repetidas.</td></tr>
+          <tr><td>Resuelta</td><td>El equipo o el agente propone que ya está solucionada; espera la confirmación del usuario.</td><td>El equipo o, bajo las reglas del flujo, el agente de seguimiento.</td></tr>
+        </tbody>
+      </table>
+      <p>Los cambios originados en el sistema del equipo se sincronizan al historial mediante webhooks. Puede existir un retraso entre el cambio allí y su reflejo en la app; vuelve a cargar la lista o el detalle para consultar el estado más reciente disponible.</p>
+    </section>
+
+    <section id="limites" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-warning">Alcance</span>
+        <h2>8. Límites y alcance comprobado</h2>
+      </div>
+      <ul class="feature-list">
+        <li>Esta guía describe rutas y comportamiento presentes en los checkouts locales leídos el 18 de diciembre de 2026. No acredita que esos mismos cambios estén publicados o instalados en un equipo concreto.</li>
+        <li>No se hicieron llamadas al Worker, Google Play, Microsoft Store, GitHub ni otros servicios remotos. No se validaron credenciales, precios, disponibilidad del producto, compra real, respuestas actuales de IA, notificaciones de correo ni sincronización en producción.</li>
+        <li>La compatibilidad de rutas y pantallas se documenta como flujo común. La compra sí tiene implementación específica para Android y Tauri; la paridad de cada artefacto publicado no se probó en esta auditoría.</li>
+        <li>La base local de conocimiento es manual y estática. Su cobertura, precisión, actualización frente al manual del usuario y adecuación a cada versión de la app requieren una auditoría propia. Una respuesta automática puede ser genérica, repetirse o indicar un recorrido incorrecto.</li>
+        <li>Las rutas de acceso documentadas se contrastaron con el router y las vistas del código; no se recorrió cada estado con una licencia y ticket reales en una instalación limpia.</li>
+      </ul>
+      <div class="callout callout-info">
+        <strong>Para evaluar una contestación automática:</strong> distingue la respuesta del agente del mensaje del equipo; comprueba el estado y la fecha; si la indicación no corresponde a tu pantalla, descríbelo en el hilo y espera la revisión humana. No envíes datos sensibles innecesarios.
+      </div>
+    </section>
+
+    <section id="fuentes" class="module-section">
+      <div class="section-header">
+        <span class="section-badge badge-success">Trazabilidad</span>
+        <h2>Fuentes de implementación consultadas</h2>
+      </div>
+      <p>La auditoría se basó en lectura local, no en llamadas de prueba. Referencias de frontend en Maestro:</p>
+      <ul class="feature-list">
+        <li><code>js/soporte-panel.js</code>: pie lateral, panel persistente, pestañas, borrador, listado, detalle, respuestas y controles de licencia.</li>
+        <li><code>js/views/soporte-view.js</code> y <code>js/views/mis-incidencias-view.js</code>: rutas de formulario e historial, validaciones de interfaz, conversación y confirmación de resolución.</li>
+        <li><code>js/services/support-api.js</code>: sesión, comprobación de licencia, contexto técnico, peticiones, estados y marcas locales de lectura.</li>
+        <li><code>js/purchase-manager.js</code> y <code>js/views/ajustes-view.js</code>: integración de compra del Maestro y panel de estado/correo en Ajustes.</li>
+        <li><code>js/app.js</code>, <code>js/erp-shell.js</code> y <code>index.html</code>: rutas, navegación y carga de scripts.</li>
+      </ul>
+      <p>Referencias de backend local consultadas en el repositorio hermano <code>livestock-manager-support-api</code> y de la compra Tauri en <code>livestock-desktop</code>:</p>
+      <ul class="feature-list">
+        <li><code>livestock-manager-support-api/src/routes/auth.ts</code>: verificación de compra y sesión por plataforma.</li>
+        <li><code>livestock-manager-support-api/src/routes/tickets.ts</code>: borrador, confirmación, primera respuesta, listado, conversación y resolución.</li>
+        <li><code>livestock-manager-support-api/src/services/ai.ts</code> y <code>src/services/conocimiento.ts</code>: instrucciones de los agentes, recuperación de conocimiento y límites de la respuesta generada.</li>
+        <li><code>livestock-manager-support-api/src/services/storage.ts</code> y <code>src/routes/webhooks.ts</code>: persistencia local del servicio y sincronización de comentarios/estados.</li>
+        <li><code>livestock-desktop/frontend/js/services/soporte-store.js</code> y <code>frontend/js/purchase-manager.js</code>: puente de compra y validación para la piel Tauri de Windows.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="manual-footer">
+    <p>LIVESTOCK MANAGER · Soporte técnico con IA</p>
+    <p class="copyright">Manual común Android/Tauri · Elaborado desde fuentes locales · 18-12-2026</p>
+  </footer>
+</body>
+</html>

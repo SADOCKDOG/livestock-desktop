@@ -20,16 +20,16 @@
 
   <nav class="module-toc" aria-label="Tabla de contenidos del modulo">
     <ul>
-      <li><a href="#vista">1. Vista Comercializacion &mdash; Carrusel 5 Submodulos</a></li>
+<li><a href="#vista">1. Vista Comercialización — cinco pestañas</a></li>
       <li><a href="#carne">2. Tab Carne &mdash; KPIs + Wizard Venta Masiva (5 Pasos)</a></li>
       <li><a href="#leche">3. Tab Leche &mdash; KPIs + Wizard Albaran Leche (6 Pasos)</a></li>
       <li><a href="#compradores">4. Compradores &mdash; Cartera de Clientes</a></li>
-      <li><a href="#proveedores">5. Proveedores &mdash; Suministros y Gastos</a></li>
-      <li><a href="#transportistas">6. Transportistas &mdash; Logistica Certificada</a></li>
-      <li><a href="#contratos">7. Contratos &mdash; Acuerdos Multi-Precio</a></li>
-      <li><a href="#albaranes">8. Albaranes y Facturas &mdash; Historial Integrado</a></li>
-      <li><a href="#siggan">9. Integracion SIGGAN / BADIGEX</a></li>
-      <li><a href="#demo">10. Datos Demo CHAMORRO &amp; Validacion</a></li>
+      <li><a href="#proveedores">5. Proveedores (ExPro)</a></li>
+<li><a href="#transportistas">6. Transportistas</a></li>
+<li><a href="#contratos">7. Contratos</a></li>
+<li><a href="#albaranes">8. Albaranes y Facturas — historial integrado</a></li>
+<li><a href="#siggan">9. Integración SIGGAN / BADIGEX</a></li>
+<li><a href="#demo">10. Datos demo CHAMORRO y validación</a></li>
     </ul>
   </nav>
 
@@ -39,8 +39,8 @@
     <section id="vista" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-gold">CoMer</span>
-        <h2>1. Vista Comercializacion &mdash; Carrusel 5 Submodulos</h2>
-        <p class="section-desc">Consola unificada <code>#/comercializacion</code> multipestana con soporte premium. Agrupa Leche, Carne, Compradores, Contratos y Logistica. Color de pantalla fijo amarillo/oro (<code>var(--c-warning)</code>).</p>
+<h2>1. Vista Comercialización — cinco pestañas</h2>
+<p class="section-desc">La ruta principal es <code>#/comercializacion</code>. CoMer reúne las pestañas Leche, Carne, Compradores, Contratos y Transportistas. La disponibilidad de Leche y Carne depende de la configuración de la finca; las pestañas restantes aparecen siempre. Los accesos directos de Compradores, Contratos y Transportistas seleccionan la pestaña correspondiente de esta misma vista.</p>
         <div class="route-info"><code>js/views/comercializacion-view.js</code> &middot; <code>window.ComercializacionView</code></div>
       </div>
 
@@ -64,8 +64,8 @@
 
       <h3>1.2 Acceso Rapido (Dos Vias)</h3>
       <ul class="feature-list">
-        <li><strong>Menu Mas</strong>: barra inferior &rarr; <span class="route-info" style="display:inline">Comercial</span></li>
-        <li><strong>Hub ExPro</strong>: consola de produccion &rarr; boton directo "Ir a Comercializacion"</li>
+<li><strong>Navegación principal:</strong> selecciona <span class="route-info" style="display:inline">CoMer</span> en la barra principal (Android) o el grupo CoMer de la navegación (Piel ERP).</li>
+<li><strong>Enlace contextual:</strong> determinados cuadros o acciones de otras vistas abren CoMer en la pestaña adecuada.</li>
         <li><strong>Alerta contratos</strong>: si un contrato expira en &le;30 dias, aparece una tarjeta dorada "CONTRATO EXPIRA PRONTO" con acceso directo a la pestana Contratos</li>
       </ul>
 
@@ -205,7 +205,7 @@
     <section id="compradores" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-purple">Clientes</span>
-        <h2>4. Compradores &mdash; Cartera de Clientes</h2>
+<h2>4. Compradores — Cartera de clientes</h2>
         <p class="section-desc">Registro de mataderos, cooperativas y centrales lecheras con historial de ventas y contratos. Ruta <code>#/compradores</code>. Header purpura.</p>
         <div class="route-info"><code>js/views/compradores-view.js</code></div>
       </div>
@@ -230,15 +230,12 @@
   <span class="shot-desc">Detalle: historial de ventas + contratos del comprador</span>
 </div>
 
-      <h3>4.3 Nuevo Comprador (Wizard 2 Pasos)</h3>
-      <ol class="step-list">
-        <li><strong>Paso 1 &mdash; Datos:</strong> nombre (EJ: GANADER&Iacute;AS DEL SUR S.L.), NIF/CIF, tipo, contacto</li>
-        <li><strong>Paso 2 &mdash; REGA/CCAA:</strong> REGA destino, comunidad autonoma, condiciones de pago</li>
-      </ol>
+      <h3>4.3 Alta y edición de comprador</h3>
+      <p>La acción <strong>Nuevo Comprador</strong> abre un formulario de una sola pantalla. Incluye nombre/razón social, NIF/CIF, tipo de comprador, operador SIGGAN y lácteo, REGA de destino, comunidad autónoma, dirección y datos de contacto. Revisa los campos obligatorios marcados en el formulario y usa Guardar o Cancelar.</p>
       <div class="screenshot-placeholder" data-shot="compradores-nuevo">
-  <img src="img/compradores-nuevo.png" alt="Wizard nuevo comprador: paso 1 datos, paso 2 REGA/CCAA" loading="lazy">
+  <img src="img/compradores-nuevo.png" alt="Formulario de alta de nuevo comprador" loading="lazy">
   <span class="shot-label">[CAPTURA] compradores-nuevo.png</span>
-  <span class="shot-desc">Wizard nuevo comprador: paso 1 datos, paso 2 REGA/CCAA</span>
+  <span class="shot-desc">Formulario de alta de comprador en una pantalla.</span>
 </div>
     </section>
 
@@ -246,8 +243,8 @@
     <section id="proveedores" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-orange">Suministros</span>
-        <h2>5. Proveedores &mdash; Suministros y Gastos</h2>
-        <p class="section-desc">Gestion de proveedores por categorias con historial de gastos. Ruta <code>#/proveedores</code>.</p>
+<h2>5. Proveedores — suministros y gastos</h2>
+<p class="section-desc">Proveedores se gestiona en ExPro, no es una pestaña de CoMer. El acceso directo <code>#/proveedores</code> redirige a <code>#/explotacion?tab=proveedores</code>. Consulta <a href="manual-proveedores.html">el manual de Proveedores</a>.</p>
         <div class="route-info"><code>js/views/proveedores-view.js</code></div>
       </div>
 
@@ -265,11 +262,8 @@
   <span class="shot-desc">Detalle proveedor: historial de gastos e importe acumulado</span>
 </div>
 
-      <h3>5.3 Nuevo Proveedor (2 Pasos)</h3>
-      <ol class="step-list">
-        <li><strong>Paso 1:</strong> nombre (EJ: SUMINISTROS AGR&Iacute;COLAS S.L.), NIF/CIF, categoria</li>
-        <li><strong>Paso 2:</strong> contacto, direccion y condiciones de pago</li>
-      </ol>
+      <h3>5.3 Alta y edición de proveedor</h3>
+      <p>La ficha de alta/edición se completa en un formulario. Los campos y acciones disponibles se detallan en el <a href="manual-proveedores.html">manual específico de Proveedores</a>.</p>
       <div class="screenshot-placeholder" data-shot="proveedores-nuevo">
   <img src="img/proveedores-nuevo.png" alt="Wizard nuevo proveedor en dos pasos" loading="lazy">
   <span class="shot-label">[CAPTURA] proveedores-nuevo.png</span>
@@ -281,8 +275,8 @@
     <section id="transportistas" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-gold">Logistica</span>
-        <h2>6. Transportistas &mdash; Logistica Certificada</h2>
-        <p class="section-desc">Flota de transporte ganadero calificado con semaforo de certificados. Ruta <code>#/transportistas</code>. Header rosa.</p>
+<h2>6. Transportistas — logística</h2>
+<p class="section-desc">Gestión de transportistas desde la pestaña Transportistas de CoMer. El acceso directo <code>#/transportistas</code> redirige a <code>#/comercializacion?tab=transportistas</code>.</p>
         <div class="route-info"><code>js/views/transportistas-view.js</code></div>
       </div>
 
@@ -316,8 +310,8 @@
     <section id="contratos" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-gold">Contratos</span>
-        <h2>7. Contratos &mdash; Acuerdos Multi-Precio</h2>
-        <p class="section-desc">Acuerdos comerciales de suministro con tabla de precios multi-producto y alertas de vencimiento. Ruta <code>#/contratos</code>.</p>
+<h2>7. Contratos — acuerdos de compra</h2>
+<p class="section-desc">Los contratos se consultan en la pestaña Contratos de CoMer. El enlace directo <code>#/contratos</code> redirige a <code>#/comercializacion?tab=contratos</code>.</p>
         <div class="route-info"><code>js/contratos.js</code> &middot; store <code>contratos_compra</code></div>
       </div>
 
@@ -359,9 +353,9 @@
     <section id="albaranes" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-info">Albaranes</span>
-        <h2>8. Albaranes y Facturas &mdash; Historial Integrado</h2>
-        <p class="section-desc">Historial unificado de albaranes de leche y carne con generacion de PDF y facturas. Ruta <code>#/albaranes-ventas</code>.</p>
-        <div class="route-info"><code>js/views/albaranes-view.js</code> &middot; <code>App.imprimirAlbaran()</code> &middot; <code>App.imprimirFactura()</code></div>
+        <h2>8. Libro de Ventas (Albaranes y Facturas) — pantalla operativa</h2>
+        <p class="section-desc">Consulta y gestiona el historial operativo unificado en <code>#/albaranes-ventas</code>, con búsqueda, filtros y pestañas Todo, Leche y Carne. En Piel ERP se abre desde <strong>CoMer → Libro de Ventas</strong>. No confundir con el informe analítico <strong>Informes → CoMer → Ventas</strong> (<code>#/informes?cat=comer&amp;tab=ventas</code>), al que enlaza el acceso «Libro de Ventas» de la hoja móvil Más.</p>
+        <div class="route-info"><code>js/views/albaranes-ventas-view.js</code> &middot; <code>App.imprimirAlbaran()</code> &middot; <code>App.imprimirFactura()</code></div>
       </div>
 
       <h3>8.1 Historial Integrado (Tabs Todo/Leche/Carne)</h3>
@@ -389,7 +383,7 @@
     <section id="siggan" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-gold">SIGGAN</span>
-        <h2>9. Integracion SIGGAN / BADIGEX</h2>
+        <h2>9. Integración SIGGAN / BADIGEX</h2>
         <p class="section-desc">Trazabilidad normativa en todo el flujo comercial: Andalucia (SIGGAN) y Extremadura (BADIGEX).</p>
       </div>
 
@@ -419,7 +413,7 @@
     <section id="demo" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-info">Demo</span>
-        <h2>10. Datos Demo CHAMORRO &amp; Validacion</h2>
+<h2>10. Datos demo CHAMORRO y validación</h2>
         <p class="section-desc">Validacion guias PWA 2026-08-04: CoMer 40/42 targets (vs 53/55 Android, 1 target por datos demo).</p>
       </div>
 

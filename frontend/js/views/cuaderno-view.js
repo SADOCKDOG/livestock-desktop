@@ -28,9 +28,9 @@ const CuadernoDigitalView = {
   async _recopilarDatos() {
     const finca = await Fincas.getActive();
     const activeId = await Fincas.getActiveId();
-    const [animales, rebanos, sanitarios, eventos, reproduccion,
-           ventasCarne, ventasLeche, pesajes, transportistas, docs,
-           movimientos, saneamientos] = await Promise.all([
+    const [allAnimales, allRebanos, allSanitarios, allEventos, allReproduccion,
+           allVentasCarne, allVentasLeche, allPesajes, allTransportistas, allDocs,
+           allMovimientos, allSaneamientos] = await Promise.all([
       window.db.getAll('animales').catch(() => []),
       window.db.getAll('rebanos').catch(() => []),
       window.db.getAll('sanitarios_ganado').catch(() => []),
@@ -44,6 +44,44 @@ const CuadernoDigitalView = {
       window.db.getAll('movimientos_ganado').catch(() => []),
       window.db.getAll('saneamientos').catch(() => []),
     ]);
+
+    const targetId = activeId != null && activeId !== '' ? Number(activeId) : null;
+    const rebanos = targetId == null
+      ? allRebanos
+      : allRebanos.filter(r => r && (r.fincaId == null || r.fincaId === '' || Number(r.fincaId) === targetId));
+    const rebanoIds = new Set(rebanos.map(r => Number(r.id)));
+
+    const animales = targetId == null
+      ? allAnimales
+      : allAnimales.filter(a => {
+          if (!a) return false;
+          if (a.fincaId != null && a.fincaId !== '') return Number(a.fincaId) === targetId;
+          if (a.rebanoId != null && a.rebanoId !== '') return rebanoIds.has(Number(a.rebanoId));
+          return false;
+        });
+    const animalIds = new Set(animales.map(a => Number(a.id)));
+
+    const filtrarPorFinca = (lista, permitirGlobal = false) => {
+      if (targetId == null) return lista;
+      return lista.filter(item => {
+        if (!item) return false;
+        if (item.fincaId != null && item.fincaId !== '') return Number(item.fincaId) === targetId;
+        if (item.rebanoId != null && item.rebanoId !== '') return rebanoIds.has(Number(item.rebanoId));
+        if (item.animalId != null && item.animalId !== '') return animalIds.has(Number(item.animalId));
+        return permitirGlobal;
+      });
+    };
+
+    const sanitarios = filtrarPorFinca(allSanitarios);
+    const eventos = filtrarPorFinca(allEventos);
+    const reproduccion = filtrarPorFinca(allReproduccion);
+    const ventasCarne = filtrarPorFinca(allVentasCarne);
+    const ventasLeche = filtrarPorFinca(allVentasLeche);
+    const pesajes = filtrarPorFinca(allPesajes);
+    const transportistas = filtrarPorFinca(allTransportistas, true);
+    const docs = filtrarPorFinca(allDocs);
+    const movimientos = filtrarPorFinca(allMovimientos);
+    const saneamientos = filtrarPorFinca(allSaneamientos);
 
     const activos = animales.filter(a => a.estado === 'activo' || a.estado === 'Activo');
     const rebanosIdx = {};

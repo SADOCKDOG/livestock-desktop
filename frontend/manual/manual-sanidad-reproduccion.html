@@ -43,21 +43,20 @@
         <div class="route-info"><code>js/views/sanidad-view.js</code> &middot; <code>window.SanidadView</code></div>
       </div>
 
-      <h3>1.1 Tabs Internos SanidadView</h3>
+      <h3>1.1 Secciones visibles en Sanidad</h3>
       <table class="feature-table">
-        <thead><tr><th>Tab</th><th>Contenido</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Sección</th><th>Contenido</th><th>Acciones y controles</th></tr></thead>
         <tbody>
-          <tr><td>Tratamientos</td><td>Libro tratamientos filtrado (activos/historial), busqueda crotal, supresion</td><td>Nuevo Tratamiento (Wizard), Editar, Imprimir</td></tr>
-          <tr><td>Vacunaciones</td><td>Calendario vacunal, proximas revacunaciones, ADSG, lote</td><td>Nueva Vacunacion (Wizard), Editar</td></tr>
-          <tr><td>Botiquin</td><td>Inventario FEFO, alertas vencimiento <30d/precio, stock minimo</td><td>Entrada/Salida stock, Reposicion, Editar</td></tr>
-          <tr><td>Fitosanitarios</td><td>Registro aplicaciones, plazos seguridad, apto comercializacion</td><td>Nueva Aplicacion (Wizard Gasto), Editar</td></tr>
-          <tr><td>Saneamientos</td><td>Granular: TB, Brucelosis, Leucosis, Leucosis bovina, etc. Resultados, veterinario</td><td>Nuevo Saneamiento, Editar, Certificado</td></tr>
+          <tr><td>Resumen y supresiones</td><td>Contadores de historial y tratamientos en supresión; alertas sanitarias visibles.</td><td>Consultar alertas de retirada de carne o leche.</td></tr>
+          <tr><td>Acciones de registro</td><td>Accesos rápidos disponibles en la vista.</td><td>Vacunación, Crotales y Guía Mov.; «Aplicar Tratamiento» abre el wizard de tratamiento.</td></tr>
+          <tr><td>Vacunaciones (Libro ADSG)</td><td>Listado de vacunaciones registradas.</td><td>El acceso «Vacunación» permite iniciar su registro.</td></tr>
+          <tr><td>Historial clínico veterinario</td><td>Registros de tratamientos veterinarios.</td><td>Buscar por medicamento, tipo, crotal o veterinario y filtrar por tipo de tratamiento.</td></tr>
         </tbody>
       </table>
       <div class="screenshot-placeholder" data-shot="sanidad-tabs">
-  <img src="img/sanidad-tabs-internos.png" alt="Tabs internos SanidadView: Tratamientos, Vacunaciones, Botiquin, Fitosanitarios, Saneamientos" loading="lazy">
+  <img src="img/sanidad-tabs-internos.png" alt="Vista Sanidad: resumen, acciones de registro y sección de vacunaciones" loading="lazy">
   <span class="shot-label">[CAPTURA] sanidad-tabs-internos.png</span>
-  <span class="shot-desc">Tabs internos SanidadView: Tratamientos, Vacunaciones, Botiquin, Fitosanitarios, Saneamientos</span>
+  <span class="shot-desc">La vista presenta secciones en una misma pantalla; no son pestañas independientes.</span>
 </div>
 
       <h3>1.2 Alertas Supresion SIEMPRE Visibles (Normativa Crítica)</h3>
@@ -74,28 +73,22 @@
     <section id="tratamientos" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-danger">Tratamientos</span>
-        <h2>2. Libro Tratamientos & Wizard Tratamiento (3 Pasos)</h2>
+        <h2>2. Libro de Tratamientos y wizard (2 pasos)</h2>
         <p class="section-desc">Cumple RD 787/2023, SIGGAN/BADIGEX. Registra en <code>sanitarios</code> + <code>registro_eventos</code>. Validaciones bloqueantes supresion.</p>
       </div>
 
-      <h3>2.1 Wizard Tratamiento — 3 Pasos</h3>
+      <h3>2.1 Wizard Tratamiento — 2 pasos</h3>
       <table class="feature-table">
         <thead><tr><th>Paso</th><th>Titulo</th><th>Campos</th><th>Validaciones</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>DATOS DEL TRATAMIENTO</td><td>Fecha (date), Animal/Rebaño (select), Producto (text), Principio activo (text), Lote medicamento (text, obligatorio), Via (select: IM/IV/SC/ORAL/TOPICAL/INTRAUTERINA), Dosis (text), Unidad (select), Veterinario prescriptor (text), Colegiado (text), NIF veterinario (text), Receta (text/numero)</td><td>Animal/Rebaño obligatorio, Producto obligatorio, Lote obligatorio, Veterinario + Colegiado obligatorios</td></tr>
-          <tr><td>2</td><td>TIEMPOS DE ESPERA (SIGGAN)</td><td>Dias retiro CARNE (number >=0), Dias retiro LECHE (number >=0). Auto-calculo supresion: fecha_fin = fecha + max(carne, leche)</td><td>Ambos >= 0. Si >0: prohibidoCarne/Leche = true automatico</td></tr>
-          <tr><td>3</td><td>CONFIRMACION</td><td>Resumen read-only con alerta supresion visible (rojo leche / verde lima carne)</td><td>-</td></tr>
+          <tr><td>1</td><td>DATOS DEL MEDICAMENTO</td><td>Selección del catálogo o ingreso manual, tiempos de espera para carne y leche, fecha/hora de aplicación, destinatario y descuento opcional del botiquín.</td><td>Debe especificarse un medicamento para continuar.</td></tr>
+          <tr><td>2</td><td>LIBRO DE TRATAMIENTOS</td><td>Motivo/diagnóstico, dosis, duración, aplicado por, fecha fin, número de animales, vía, lote y caducidad del medicamento, veterinario prescriptor, colegiado y receta.</td><td>El código inspeccionado no marca lote ni colegiado como obligatorios. Revisa los datos antes de guardar.</td></tr>
         </tbody>
       </table>
       <div class="screenshot-placeholder" data-shot="wizard-tratamiento-paso1">
-  <img src="img/wizard-tratamiento-paso1.png" alt="Paso 1: Datos tratamiento con lote, via, veterinario, receta obligatorios" loading="lazy">
+  <img src="img/wizard-tratamiento-paso1.png" alt="Paso 1 de 2 del wizard: medicamento, tiempos de espera y datos de aplicación" loading="lazy">
   <span class="shot-label">[CAPTURA] wizard-tratamiento-paso1.png</span>
-  <span class="shot-desc">Paso 1: Datos tratamiento con lote, via, veterinario, receta obligatorios</span>
-</div>
-      <div class="screenshot-placeholder" data-shot="wizard-tratamiento-paso2">
-  <img src="img/wizard-tratamiento-paso2.png" alt="Paso 2: Tiempos espera carne/leche con calculo supresion automatico" loading="lazy">
-  <span class="shot-label">[CAPTURA] wizard-tratamiento-paso2.png</span>
-  <span class="shot-desc">Paso 2: Tiempos espera carne/leche con calculo supresion automatico</span>
+  <span class="shot-desc">Captura del primer paso: selección del medicamento y datos iniciales.</span>
 </div>
 
       <h3>2.2 Post-Tratamiento Automatico</h3>
