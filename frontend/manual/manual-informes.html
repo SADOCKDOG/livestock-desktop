@@ -13,7 +13,7 @@
       <a href="index.html" class="back-link" aria-label="Volver al indice">&larr;</a>
       <div class="title-block">
         <h1>04. Informes & Analítica</h1>
-        <p class="version">5 Categorias &middot; 32 Sub-tabs &middot; 13 Tipos Graficas &middot; Export PDF/Excel/CSV</p>
+        <p class="version">5 categorías · 32 subpestañas según el catálogo actual de la aplicación</p>
       </div>
     </div>
   </header>
@@ -22,10 +22,10 @@
     <ul>
       <li><a href="#informes">1. Vista Informes — 5 Categorias + 32 Sub-tabs</a></li>
       <li><a href="#general">2. Categoria General — Resumen 360°</a></li>
-      <li><a href="#gegan">3. Categoria GeGan — Ganaderia (8 Sub-tabs)</a></li>
-      <li><a href="#expro">4. Categoria ExPro — Produccion (9 Sub-tabs)</a></li>
-      <li><a href="#comer">4. Categoria CoMer — Comercializacion (7 Sub-tabs)</a></li>
-      <li><a href="#libros">6. Categoria Libros — Cuaderno Digital (8 Sub-tabs)</a></li>
+      <li><a href="#gegan">3. Categoría GeGan (6 subpestañas)</a></li>
+      <li><a href="#expro">4. Categoría ExPro (9 subpestañas)</a></li>
+      <li><a href="#comer">5. Categoría CoMer (6 subpestañas)</a></li>
+      <li><a href="#libros">6. Categoría Libros (6 subpestañas)</a></li>
       <li><a href="#kpis">7. KPIs Semáforo & Graficos (30+ KPIs)</a></li>
       <li><a href="#export">8. Exportacion PDF/Excel/CSV & Validacion Pre-Flight</a></li>
       <li><a href="#demo">9. Datos Demo CHAMORRO & Validacion</a></li>
@@ -38,8 +38,8 @@
     <section id="informes" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-purple">Informes</span>
-        <h2>1. Vista Informes — 5 Categorias + 32 Sub-tabs</h2>
-        <p class="section-desc">Consola unificada <code>#/informes</code> con sidebar categorias (General, GeGan, ExPro, CoMer, Libros) y area de contenido con sub-tabs horizontales scrollables. Header color purpura.</p>
+        <h2>1. Vista Informes — 5 categorías y 32 subpestañas</h2>
+        <p class="section-desc">Pantalla <code>#/informes</code>. Los nombres de categoría y subpestaña de esta tabla corresponden al catálogo de navegación en <code>js/views/informes-view.js</code>. Los asistentes y accesos de otras pantallas no son subpestañas de Informes.</p>
         <div class="route-info"><code>js/views/informes-view.js</code> &middot; <code>window.InformesView</code></div>
       </div>
 
@@ -47,11 +47,11 @@
       <table class="feature-table">
         <thead><tr><th>Categoria</th><th>Sub-tabs (Total 32)</th><th>Color</th></tr></thead>
         <tbody>
-          <tr><td>General</td><td>Dashboard, Resumen Finca, Censo, Produccion, Finanzas, Sanidad, Reproduccion, Trazabilidad</td><td>var(--c-purple)</td></tr>
-          <tr><td>GeGan (Ganaderia)</td><td>Animales, Rebanos, Patrimonio, Zonas, Sanidad, Movimientos, Alertas, KPIs Globales</td><td>var(--c-success)</td></tr>
-          <tr><td>ExPro (Produccion)</td><td>Ordeños, Pesajes, Entregas Tanque, Albaranes Leche, Analiticas, Balance Lacteo, Control Lechero, Silos, Graficos</td><td>var(--c-info)</td></tr>
-          <tr><td>CoMer (Comercializacion)</td><td>Ventas Carne, Entregas Leche, Compradores, Transportistas, Contratos, Albaranes/Facturas, KPIs Financieros</td><td>var(--p-gold)</td></tr>
-          <tr><td>Libros (Cuaderno Digital)</td><td>Tratamientos, Vacunaciones, Censo Anual, Crotales, Movimientos, Saneamientos, Fitosanitarios, Agenda</td><td>var(--c-orange)</td></tr>
+          <tr><td>General</td><td>General, Por Finca, Alertas, Eficiencia, Rent. Especie</td><td>var(--c-purple)</td></tr>
+          <tr><td>GeGan</td><td>Censo, Rotación, Repro, Sanidad, Cárnico, Coste/Animal</td><td>var(--c-success)</td></tr>
+          <tr><td>ExPro</td><td>Producción, Lácteo, Curva, Aforos, Fitosanitario, Silos, Trámites, Proveedores, Gastos</td><td>var(--c-info)</td></tr>
+          <tr><td>CoMer</td><td>Ventas, Márgenes, Compradores, Contratos, Transportistas, Albaranes</td><td>var(--p-gold)</td></tr>
+          <tr><td>Libros</td><td>P y G, Flujo Caja, Break-Even, PAC, Exportar, REGA</td><td>var(--c-orange)</td></tr>
         </tbody>
       </table>
       <div class="screenshot-placeholder" data-shot="informes-sidebar">
@@ -74,22 +74,19 @@
     <section id="general" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-purple">General</span>
-        <h2>2. Categoria General — Resumen 360°</h2>
-        <p class="section-desc">Vista transversal de toda la finca. 8 sub-tabs con KPIs principales y alertas criticas.</p>
+        <h2>2. Categoría General — Resumen 360° (5 subpestañas)</h2>
+        <p class="section-desc">Vista transversal de la explotación. Incluye 5 subpestañas con indicadores globales, comparativa entre fincas y alertas activas.</p>
       </div>
 
-      <h3>2.1 Sub-tabs General</h3>
+      <h3>2.1 Subpestañas de General</h3>
       <table class="feature-table">
-        <thead><tr><th>Sub-tab</th><th>Contenido Principal</th><th>KPIs Clave</th></tr></thead>
+        <thead><tr><th>Subpestaña</th><th>Clave</th><th>Contenido principal</th></tr></thead>
         <tbody>
-          <tr><td>Dashboard</td><td>Resumen ejecutivo: 6 KPIs principales + alertas criticas + grafica actividad 30 dias</td><td>Animales totales, Litros 30d, Peso canal 30d, Margen MOFA, Gastos mes, Alertas activas</td></tr>
-          <tr><td>Resumen Finca</td><td>Datos finca, REGA, flags, capacidad, superficie, ADSG, contrato lacteo</td><td>Carga UGM/ha, % ocupacion, Dias Guia 365</td></tr>
-          <tr><td>Censo</td><td>Desglose por especie, categoria, sexo, estado. Grafica piramide poblacional</td><td>Total cabezas, % hembras, % activos, Renovacion %</td></tr>
-          <tr><td>Produccion</td><td>KPIs leche + carne unificados. Graficas tendencias 6 meses</td><td>Litros/dia, Peso canal medio, GMD, Rendimiento %</td></tr>
-          <tr><td>Finanzas</td><td>Gastos por categoria, ingresos por linea, flujo caja, MOFA real</td><td>Gastos totales, Ingresos totales, Margen neto, ROA</td></tr>
-          <tr><td>Sanidad</td><td>Tratamientos activos, supresiones, botiquin FEFO, vacunaciones proximas</td><td>Animales en supresion, Dosis FEFO <30d, Vacunas vencidas</td></tr>
-          <tr><td>Reproduccion</td><td>Celos, IAs, Diagnosticos, Partos ultimos 90d. Tasa exito</td><td>Tasa IA, Tasa preñez, Intervalos, Partos mes</td></tr>
-          <tr><td>Trazabilidad</td><td>Timeline 360° animal: movimientos, tratamientos, pesajes, reproduccion</td><td>Completitud % (meta 100%), Alertas integridad</td></tr>
+          <tr><td>General</td><td><code>general</code></td><td>Resumen ejecutivo de la finca activa: indicadores principales, actividad reciente y métricas globales.</td></tr>
+          <tr><td>Por Finca</td><td><code>por-finca</code></td><td>Comparativa consolidada entre las fincas registradas en la aplicación.</td></tr>
+          <tr><td>Alertas</td><td><code>alertas</code></td><td>Consolidado de alertas activas (supresiones sanitarias, vencimientos, stock y calidad). Accesible también por <code>#/alertas</code>.</td></tr>
+          <tr><td>Eficiencia</td><td><code>eficiencia</code></td><td>Indicadores de rendimiento operativo y eficiencia de la explotación.</td></tr>
+          <tr><td>Rent. Especie</td><td><code>rent-esp</code></td><td>Rentabilidad comparada por especie ganadera configurada.</td></tr>
         </tbody>
       </table>
     </section>
@@ -98,22 +95,20 @@
     <section id="gegan" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-success">GeGan</span>
-        <h2>3. Categoria GeGan — Ganaderia (8 Sub-tabs)</h2>
-        <p class="section-desc">Reportes especializados modulo Ganaderia. Header verde lima.</p>
+        <h2>3. Categoría GeGan — Ganadería (6 subpestañas)</h2>
+        <p class="section-desc">Reportes especializados del módulo Ganadería. La pestaña Cárnico depende de que la finca tenga activo el modo carne.</p>
       </div>
 
-      <h3>3.1 Sub-tabs GeGan</h3>
+      <h3>3.1 Subpestañas de GeGan</h3>
       <table class="feature-table">
-        <thead><tr><th>Sub-tab</th><th>Contenido</th><th>Graficas/Tablas</th></tr></thead>
+        <thead><tr><th>Subpestaña</th><th>Clave</th><th>Contenido principal</th></tr></thead>
         <tbody>
-          <tr><td>Animales</td><td>Listado filtros avanzados: crotal, raza, rebaño, zona, estado, flags. Export</td><td>Tabla 15 cols + grafica distribucion por especie/edad</td></tr>
-          <tr><td>Rebaños</td><td>KPIs por rebaño: efectivos, produccion, sanidad, gastos, margen. Ranking</td><td>Tabla ranking + barras apiladas carne/leche</td></tr>
-          <tr><td>Patrimonio</td><td>Inventario ICA por animal: valor actual, depreciacion, plusvalia. Solo flag CARNE</td><td>Tabla ICA + grafica evolucion valor rebaño</td></tr>
-          <tr><td>Zonas</td><td>Carga UGM/ha por parcela, aforo, rotacion, fitosanitario. Alertas sobrepastoreo</td><td>Gauge circular por zona + heatmap carga</td></tr>
-          <tr><td>Sanidad</td><td>Libro tratamientos filtrado, supresiones activas/proximas, curva retiro</td><td>Timeline tratamientos + tabla supresiones</td></tr>
-          <tr><td>Movimientos</td><td>Altas/bajas/traslados periodo. Motivos oficiales. DIMOE/ICA generados</td><td>Sankey entradas/salidas + tabla movimientos</td></tr>
-          <tr><td>Alertas</td><td>Consolidado: Supresion, Vencimientos (PAC/Contratos/ADSG), Stock silos, Calidad leche</td><td>Bento alertas 12 tipos + contador dias</td></tr>
-          <tr><td>KPIs Globales</td><td>Dashboard consolidado modulo: 15 KPIs con semaforo y tendencia</td><td>Gauge KPIs + sparklines 6 meses</td></tr>
+          <tr><td>Censo</td><td><code>censo</code></td><td>Desglose del censo activo por especie, sexo, categoría y rebaño.</td></tr>
+          <tr><td>Rotación</td><td><code>rotacion</code></td><td>Uso y rotación de parcelas/zonas y carga ganadera asociada.</td></tr>
+          <tr><td>Repro</td><td><code>reproductivo</code></td><td>Indicadores reproductivos: celos, inseminaciones, diagnósticos y partos.</td></tr>
+          <tr><td>Sanidad</td><td><code>sanidad</code></td><td>Resumen sanitario, tratamientos activos, periodos de supresión y botiquín.</td></tr>
+          <tr><td>Cárnico</td><td><code>carne</code></td><td>Indicadores y evolución de producción cárnica (visible solo con flag CARNE activo).</td></tr>
+          <tr><td>Coste/Animal</td><td><code>coste-prod</code></td><td>Análisis de costes imputados y margen por animal.</td></tr>
         </tbody>
       </table>
     </section>
@@ -122,23 +117,23 @@
     <section id="expro" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-info">ExPro</span>
-        <h2>4. Categoria ExPro — Produccion (9 Sub-tabs)</h2>
-        <p class="section-desc">Reportes detallados produccion lechera y cárnica. Header azul.</p>
+        <h2>4. Categoría ExPro — Explotación y Producción (9 subpestañas)</h2>
+        <p class="section-desc">Reportes operativos de producción, recursos, trámites, proveedores y gastos. La pestaña Lácteo depende del flag LECHE.</p>
       </div>
 
-      <h3>4.1 Sub-tabs ExPro</h3>
+      <h3>4.1 Subpestañas de ExPro</h3>
       <table class="feature-table">
-        <thead><tr><th>Sub-tab</th><th>Contenido</th><th>Graficas/Tablas</th></tr></thead>
+        <thead><tr><th>Subpestaña</th><th>Clave</th><th>Contenido principal</th></tr></thead>
         <tbody>
-          <tr><td>Ordeños</td><td>Registro diario por animal/tanque. Totales turno, temperatura, stock proyectado</td><td>Linea produccion diaria + tabla ordeños</td></tr>
-          <tr><td>Pesajes</td><td>Pesajes individual/lote. GMD, edad, rebaño, zona. Historico por animal</td><td>Barras GMD por lote + scatter edad/peso</td></tr>
-          <tr><td>Entregas Tanque</td><td>Recogidas cisterna: litros, temp, analiticas, contrato. Estado INFOLAC</td><td>Tabla entregas + linea volumen/temperatura</td></tr>
-          <tr><td>Albaranes Leche</td><td>Albaranes completos con liquidacion, Letra Q, inhibidores, analitica</td><td>Tabla albaranes + grafica precio €/L</td></tr>
-          <tr><td>Analiticas</td><td>Laboratorio: grasa, proteina, germenes, somaticas, aflatoxina M1. Semaforo CCAA</td><td>Radar calidad + tabla umbrales especie</td></tr>
-          <tr><td>Balance Lacteo</td><td>Movimientos entrada/salida/merma/ajuste por tanque. Trazabilidad litros</td><td>Area apilada balance + tabla movimientos</td></tr>
-          <tr><td>Control Lechero</td><td>DHI oficial: media rebaño litros/grasa/proteina, organismo, fecha</td><td>Linea tendencia control + tabla controles</td></tr>
-          <tr><td>Silos</td><td>Stock, autonomia, cargas/consumos, alertas. Gauge circular por silo</td><td>Gauge stock% + linea autonomia dias</td></tr>
-          <tr><td>Graficos</td><td>5 canvas Chart.js: Produccion mensual, Calidad, Composicion, Comparativa tanques, Curva lactacion</td><td>5 graficas interactivas full-width</td></tr>
+          <tr><td>Producción</td><td><code>produccion</code></td><td>Resumen general de producción de la explotación.</td></tr>
+          <tr><td>Lácteo</td><td><code>leche</code></td><td>Indicadores de producción láctea, entregas y calidad (visible solo con flag LECHE activo).</td></tr>
+          <tr><td>Curva</td><td><code>curva-prod</code></td><td>Curvas y evolución temporal de producción.</td></tr>
+          <tr><td>Aforos</td><td><code>cargas</code></td><td>Cargas ganaderas, aforos y capacidad de zonas/parcelas.</td></tr>
+          <tr><td>Fitosanitario</td><td><code>fitosanitario</code></td><td>Registro e informe de aplicaciones fitosanitarias.</td></tr>
+          <tr><td>Silos</td><td><code>silos</code></td><td>Stock, autonomía y consumos registrados en silos.</td></tr>
+          <tr><td>Trámites</td><td><code>tramites</code></td><td>Seguimiento de trámites administrativos y documentación oficial.</td></tr>
+          <tr><td>Proveedores</td><td><code>proveedores</code></td><td>Resumen de compras y actividad por proveedor.</td></tr>
+          <tr><td>Gastos</td><td><code>gastos</code></td><td>Desglose analítico de gastos por categoría y periodo.</td></tr>
         </tbody>
       </table>
       <div class="screenshot-placeholder" data-shot="informes-expro-graficos">
@@ -152,21 +147,20 @@
     <section id="comer" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-gold">CoMer</span>
-        <h2>5. Categoria CoMer — Comercializacion (7 Sub-tabs)</h2>
+        <h2>5. Categoría CoMer — Comercialización (6 subpestañas)</h2>
         <p class="section-desc">Reportes financieros y comerciales. Header amarillo/oro.</p>
       </div>
 
-      <h3>5.1 Sub-tabs CoMer</h3>
+      <h3>5.1 Subpestañas de CoMer</h3>
       <table class="feature-table">
-        <thead><tr><th>Sub-tab</th><th>Contenido</th><th>KPIs/Tablas</th></tr></thead>
+        <thead><tr><th>Subpestaña</th><th>Clave</th><th>Contenido principal</th></tr></thead>
         <tbody>
-          <tr><td>Ventas Carne</td><td>Wizard Venta Masiva: animales, ICA, DIMOE, precio canal, SEUROP, comprador, transportista</td><td>Peso canal total, Rendimiento %, Margen neto, Ingreso bruto</td></tr>
-          <tr><td>Entregas Leche</td><td>Albaranes leche con analitica, precio extracto seco, INFOLAC, Letra Q</td><td>Total L, Precio medio €/L, Importe total, MOFA</td></tr>
-          <tr><td>Compradores</td><td>Ficha comprador: historial ventas, contratos, condiciones, REGA destino</td><td>Ranking volumen + tabla contratos</td></tr>
-          <tr><td>Transportistas</td><td>Certificados (ATG, desinsectacion, bienestar), vencimientos, matriculas</td><td>Tabla certificados + alertas vencimiento 30d</td></tr>
-          <tr><td>Contratos</td><td>Multi-precio por producto, IVA%, retencion%, vigencia. Alertas vencimiento</td><td>Tabla precios + timeline vigencia</td></tr>
-          <tr><td>Albaranes/Facturas</td><td>Historial integrado (borrador/presentado/validado/rechazado/anulado). PDF/Excel</td><td>Tabla estados + grafica facturacion mensual</td></tr>
-          <tr><td>KPIs Financieros</td><td>Margen neto real, coste/kg ganancia, ROE, EBITDA ganadero, flujo caja</td><td>Gauge KPIs + dashboard ejecutivo</td></tr>
+          <tr><td>Ventas</td><td><code>ventas</code></td><td>Informe histórico y métricas de ventas comerciales. Distinto de la pantalla operativa <strong>Libro de Ventas</strong> (<code>#/albaranes-ventas</code>).</td></tr>
+          <tr><td>Márgenes</td><td><code>margenes</code></td><td>Análisis de márgenes comerciales e indicadores financieros por operación.</td></tr>
+          <tr><td>Compradores</td><td><code>compradores</code></td><td>Resumen de volumen, historial y relación con compradores.</td></tr>
+          <tr><td>Contratos</td><td><code>contratos-vencimiento</code></td><td>Estado y próximos vencimientos de contratos vigentes.</td></tr>
+          <tr><td>Transportistas</td><td><code>transportistas-resumen</code></td><td>Resumen de actividad y certificados de transportistas.</td></tr>
+          <tr><td>Albaranes</td><td><code>albaranes</code></td><td>Resumen analítico de albaranes registrados.</td></tr>
         </tbody>
       </table>
     </section>
@@ -175,37 +169,26 @@
     <section id="libros" class="module-section">
       <div class="section-header">
         <span class="section-badge badge-orange">Libros</span>
-        <h2>6. Categoria Libros — Cuaderno Digital RD 787/2023 (8 Sub-tabs)</h2>
-        <p class="section-desc">Exportacion CSV SIGGAN 8 secciones obligatorias. Validacion pre-flight antes de exportar. Header naranja.</p>
+        <h2>6. Categoría Libros (6 subpestañas)</h2>
+        <p class="section-desc">Libros es una categoría de Informes, distinta de la pantalla Cuaderno Digital. Incluye P y G, Flujo Caja, Break-Even, PAC, Exportar y REGA.</p>
       </div>
 
-      <h3>6.1 Sub-tabs Libros (Mapeo Directo CSV SIGGAN)</h3>
+      <h3>6.1 Pestañas de Libros</h3>
       <table class="feature-table">
-        <thead><tr><th>Sub-tab</th><th>Seccion CSV SIGGAN</th><th>Campos Clave</th></tr></thead>
+        <thead><tr><th>Subpestaña</th><th>Área</th><th>Descripción</th></tr></thead>
         <tbody>
-          <tr><td>Tratamientos</td><td>TRATAMIENTOS</td><td>Fecha, Animal, Producto, Dosis, Via, Veterinario, Retiro carne/leche, Lote, Receta</td></tr>
-          <tr><td>Vacunaciones</td><td>VACUNACIONES</td><td>Fecha, Animal/Rebaño, Vacuna, Lote, Veterinario, Dosis, Via, Proxima revacunacion</td></tr>
-          <tr><td>Censo Anual</td><td>CENSO_ANUAL</td><td>Fecha referencia, Especie, Categoria, Cabezas, REGA, Certificado</td></tr>
-          <tr><td>Crotales</td><td>CROTALES</td><td>Fecha pedido, Especie, Tipo, Cantidad, ADSG, Veterinario, Estado</td></tr>
-          <tr><td>Movimientos</td><td>MOVIMIENTOS</td><td>Fecha, Tipo (entrada/salida), Origen/Destino (REGA), Animales (crotales), Guia, Motivo</td></tr>
-          <tr><td>Saneamientos</td><td>SANEAMIENTOS</td><td>Fecha, Tipo (TB/Brucelosis/LEUCO), Rebaño, Animales, Resultado, Veterinario, CCAA</td></tr>
-          <tr><td>Fitosanitarios</td><td>FITOSANITARIOS</td><td>Fecha, Parcela, Producto, Dosis, Plazo seguridad, Apto comercializacion, Operador</td></tr>
-          <tr><td>Agenda</td><td>AGENDA (complementaria)</td><td>Fecha, Tipo, Titulo, Descripcion, Prioridad, Estado, Recordatorio</td></tr>
+          <tr><td>P y G</td><td>Finanzas</td><td>Vista de pérdidas y ganancias</td></tr>
+          <tr><td>Flujo Caja</td><td>Finanzas</td><td>Vista del flujo de caja</td></tr>
+          <tr><td>Break-Even</td><td>Finanzas</td><td>Punto de equilibrio</td></tr>
+          <tr><td>PAC</td><td>Subvenciones</td><td>Vista de subvenciones</td></tr>
+          <tr><td>Exportar</td><td>Exportación</td><td>Opciones disponibles para exportar informes</td></tr>
+          <tr><td>REGA</td><td>Datos de explotación</td><td>Vista de información REGA</td></tr>
         </tbody>
       </table>
 
-      <h3>6.2 Exportacion Cuaderno Digital (CSV SIGGAN 8 Secciones)</h3>
-      <ul class="feature-list">
-        <li>Boton "Exportar Cuaderno Digital" genera ZIP con 8 CSV + README.md</li>
-        <li>Validacion pre-flight obligatoria: REGA finca, ADSG, NIF veterinarios, Lotes medicamentos, Crotales 15 dig</li>
-        <li>Nombrado: <code>CUADERNO_DIGITAL_{REGA}_{YYYYMMDD}.zip</code></li>
-        <li>Compatibilidad: SIGGAN (Andalucia), BADIGEX (Extremadura), SIA, PIGGAN</li>
-      </ul>
-      <div class="screenshot-placeholder" data-shot="informes-libros-export">
-  <img src="img/informes-libros-export-csv.png" alt="Boton exportar cuaderno digital, validacion pre-flight, ZIP 8 CSV listo SIGGAN" loading="lazy">
-  <span class="shot-label">[CAPTURA] informes-libros-export-csv.png</span>
-  <span class="shot-desc">Boton exportar cuaderno digital, validacion pre-flight, ZIP 8 CSV listo SIGGAN</span>
-</div>
+      <h3>6.2 Opciones de exportación</h3>
+      <p>La pestaña <strong>Exportar</strong> ofrece descargas independientes de REGA (CSV y XML), movimientos (CSV), producción (CSV) y una acción para ejecutar esas exportaciones en conjunto. No genera el ZIP de ocho CSV descrito en versiones anteriores de esta guía.</p>
+      <p>El Cuaderno Digital es una pantalla aparte, accesible desde <strong>Más → Cuaderno Digital</strong> en móvil o <strong>Informes y Doc → Cuaderno Digital</strong> en Piel ERP. Ofrece PDF, CSV (SIGGAN) e impresión. Los formatos, campos y resultados no son intercambiables; revisa los archivos generados y confirma los requisitos con el sistema receptor antes de utilizarlos.</p>
 
       <h3>6.3 Validacion Pre-Flight (Bloqueantes)</h3>
       <ol class="step-list">
@@ -269,8 +252,8 @@
         <tbody>
           <tr><td>PDF</td><td>Albaranes, Facturas, Informes, Documentos legales, Cuaderno digital</td><td><code>App.imprimirAlbaran()</code>, <code>App.imprimirFactura()</code>, <code>DocumentViewer</code></td></tr>
           <tr><td>Excel (.xlsx)</td><td>Informes multi-hoja, Listados grandes, Analisis financiero</td><td>SheetJS, multi-hoja por categoria/sub-tab</td></tr>
-          <tr><td>CSV SIGGAN</td><td>Cuaderno digital 8 secciones, Movimientos, Censo, Crotales</td><td>ZIP 8 CSV + README, validacion pre-flight</td></tr>
-          <tr><td>XML REGA</td><td>Declaracion censal, Pedido crotales, Notificaciones</td><td>Esquema oficial Junta Andalucia / CCAA</td></tr>
+          <tr><td>CSV</td><td>Cuaderno Digital y exportaciones independientes de REGA, movimientos y producción</td><td>Contenido y campos varían según la acción; no se genera un ZIP de ocho CSV en el flujo revisado</td></tr>
+          <tr><td>XML</td><td>Exportación REGA</td><td>Se descarga junto con el CSV de censo desde Informes → Libros → Exportar</td></tr>
         </tbody>
       </table>
 
@@ -301,19 +284,19 @@
 
       <h3>9.1 Cobertura Demo para Informes</h3>
       <div class="demo-grid">
-        <div class="demo-item"><strong>General:</strong> Todos los KPIs con datos reales -> graficas pobladas</strong></div>
-        <div class="demo-item"><strong>GeGan:</strong> 8 sub-tabs con animales, rebanos, zonas, patrimonio, sanidad, movimientos, alertas, KPIs</div>
-        <div class="demo-item"><strong>ExPro:</strong> 9 sub-tabs: ordeños con tanque, pesajes terneros, entregas cisterna, albaranes leche, analiticas laboratorio, balance lacteo, control DHI, silos, 5 graficas</div>
-        <div class="demo-item"><strong>CoMer:</strong> 7 sub-tabs: ventas carne DIMOE, entregas leche INFOLAC, 3 compradores, 2 transportistas, 2 contratos, albaranes/facturas, KPIs financieros</div>
-        <div class="demo-item"><strong>Libros:</strong> 8 CSV SIGGAN listos: tratamientos supresion, vacunaciones ADSG, censo, crotales, movimientos DIMOE, saneamientos, fitosanitarios plazo seguridad, agenda</div>
+        <div class="demo-item"><strong>General (5 subpestañas):</strong> General, Por Finca, Alertas, Eficiencia y Rent. Especie.</div>
+        <div class="demo-item"><strong>GeGan (6 subpestañas):</strong> Censo, Rotación, Repro, Sanidad, Cárnico (si flag CARNE) y Coste/Animal.</div>
+        <div class="demo-item"><strong>ExPro (9 subpestañas):</strong> Producción, Lácteo (si flag LECHE), Curva, Aforos, Fitosanitario, Silos, Trámites, Proveedores y Gastos.</div>
+        <div class="demo-item"><strong>CoMer (6 subpestañas):</strong> Ventas, Márgenes, Compradores, Contratos, Transportistas y Albaranes.</div>
+        <div class="demo-item"><strong>Libros (6 subpestañas):</strong> P y G, Flujo Caja, Break-Even, PAC, Exportar y REGA (no equivale a ocho archivos CSV SIGGAN).</div>
       </div>
 
       <h3>9.2 Pruebas Clave Exportacion</h3>
       <ul class="feature-list">
         <li>PDF Albaran Leche Wizard -> DocumentViewer -> Compartir/Imprimir/Descargar</li>
         <li>PDF Factura Venta Masiva -> DocumentViewer</li>
-        <li>Excel Informes CoMer -> Multi-hoja 7 sub-tabs + Resumen</li>
-        <li>ZIP Cuaderno Digital -> 8 CSV validos SIGGAN + README + pre-flight OK</li>
+        <li>Excel Informes CoMer -> Multi-hoja por subpestañas activas + Resumen</li>
+        <li>Exportación oficial -> revisar los archivos CSV/XML descargados; no asumir importación aceptada por un sistema externo</li>
         <li>XML Declaracion Censal -> Esquema CCAA valido</li>
       </ul>
     </section>

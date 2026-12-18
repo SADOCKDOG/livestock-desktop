@@ -17,12 +17,6 @@
   </header>
 
   <div class="wrap">
-
-    <figure style="margin:24px auto; text-align:center; max-width:320px;">
-      <img src="img/sc_15_wizard_censo_oficial.png" alt="Generación de Censo Oficial" style="max-width:100%; border:3px solid #1a1a1a; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,.15);">
-      <figcaption style="font-size:.82rem; color:#777; margin-top:8px; font-style:italic;">Validación del censo y movimientos antes de la exportación del Cuaderno Digital.</figcaption>
-    </figure>
-    
     <section class="seccion">
       <h2 class="modulo">1. Introducción al Cuaderno Digital</h2>
       <p class="intro-mod">El Cuaderno Digital de Explotación Ganadera es una obligación legal en España que unifica todos los datos operativos de la finca en un único expediente oficial para auditorías y saneamientos.</p>
@@ -30,61 +24,49 @@
     </section>
 
     <section class="seccion">
-      <h2 class="modulo">2. Estructura del Informe</h2>
-      <p class="intro-mod">El cuaderno generado abarca 8 bloques obligatorios estructurados secuencialmente:</p>
+      <h2 class="modulo">2. Estructura en pantalla, PDF y CSV</h2>
+      <p class="intro-mod">La pantalla de Cuaderno Digital, el PDF generado y el CSV (SIGGAN) no son idénticos: cada formato expone bloques y niveles de detalle distintos.</p>
       <ol class="pasos">
-        <li><strong>Datos de Explotación</strong>: Información general de la finca, código REGA del censo ganadero y datos del titular/ADSG.</li>
-        <li><strong>Censo Ganadero</strong>: Cómputo total de animales activos desglosados por especie, sexo y categorías zootécnicas.</li>
-        <li><strong>Movimientos de Ganado</strong>: Altas (compras/nacimientos) y bajas (ventas/muertes) del ciclo actual.</li>
-        <li><strong>Historial Sanitario</strong>: Libro de tratamientos veterinarios, medicamentos recetados, veterinario a cargo y control de periodos de supresión.</li>
-        <li><strong>Reproducción</strong>: Datos reproductivos consolidados (cubriciones, diagnósticos y partos).</li>
-        <li><strong>Producción</strong>: Rendimiento de producción cárnica (pesajes) y láctea (entregas de tanque).</li>
-        <li><strong>Alimentación</strong>: Registro de pienso consumido e imputaciones de pastoreo por rebaño.</li>
-        <li><strong>Incidencias</strong>: Mortalidades, pérdidas de crotales o bajas accidentales registradas.</li>
+        <li><strong>Bloques visibles en pantalla:</strong> Datos de Explotación y Censo Ganadero, Libro de Registro SIGGAN (entradas, salidas, nacimientos y bajas), Historial Sanitario y Campañas de Saneamiento (ADSG), Reproducción, Producción (litros entregados y peso canal de ventas), Resumen Económico y Transportistas.</li>
+        <li><strong>Exportar PDF Completo:</strong> genera una vista maquetada con los bloques consolidados, pero aplica límites de listado (por ejemplo, hasta 20 eventos con descripción abreviada y hasta 15 tratamientos) y resume reproducción en contadores. Si falta el código REGA de la finca, se muestra <code>—</code>.</li>
+        <li><strong>Exportar CSV (SIGGAN):</strong> genera un extracto tabular independiente con identificación, censo por especie/cabezas, entradas, salidas (con <code>animalId</code>), nacimientos, muertes, tratamientos y saneamientos. No replica todas las secciones del PDF ni acredita aceptación oficial en sistemas externos.</li>
       </ol>
     </section>
 
     <section class="seccion">
       <h2 class="modulo">3. Flujo de Generación y Exportación</h2>
-      <p class="intro-mod">El proceso de consolidación y generación del informe consta de los siguientes pasos:</p>
+      <p class="intro-mod">El proceso actual de consulta y exportación en la vista consta de los siguientes pasos:</p>
       
       <div class="workflow-stepper">
         <div class="workflow-step">
           <div class="workflow-step-num">1</div>
           <div class="workflow-step-title">Recopilar</div>
-          <div class="workflow-step-desc">Cruzar datos de BD local</div>
+          <div class="workflow-step-desc">Lectura de datos locales</div>
         </div>
         <div class="workflow-arrow">➔</div>
         <div class="workflow-step">
           <div class="workflow-step-num">2</div>
           <div class="workflow-step-title">Consolidar</div>
-          <div class="workflow-step-desc">Cálculo de censo y categorías</div>
+          <div class="workflow-step-desc">Resumen de censo y bloques</div>
         </div>
         <div class="workflow-arrow">➔</div>
         <div class="workflow-step">
           <div class="workflow-step-num">3</div>
-          <div class="workflow-step-title">Validar</div>
-          <div class="workflow-step-desc">Chequeo de REGA y sanitarios</div>
+          <div class="workflow-step-title">Exportar</div>
+          <div class="workflow-step-desc">PDF, CSV (SIGGAN) o vista previa</div>
         </div>
         <div class="workflow-arrow">➔</div>
         <div class="workflow-step">
           <div class="workflow-step-num">4</div>
-          <div class="workflow-step-title">Generar</div>
-          <div class="workflow-step-desc">Crear maquetación en PDF</div>
-        </div>
-        <div class="workflow-arrow">➔</div>
-        <div class="workflow-step">
-          <div class="workflow-step-num">5</div>
-          <div class="workflow-step-title">Compartir</div>
-          <div class="workflow-step-desc">Envío nativo a correo u OCA</div>
+          <div class="workflow-step-title">Revisar</div>
+          <div class="workflow-step-desc">Comprobar datos antes de entregar</div>
         </div>
       </div>
 
-      <p>Para acceder, dirígete a <span class="ruta">Más → Cuaderno</span>. El sistema comenzará inmediatamente la recopilación en segundo plano y te ofrecerá el botón de <strong>"Exportar PDF"</strong> en la parte superior derecha.</p>
+      <p>Para acceder, dirígete a <span class="ruta">Más → Cuaderno Digital</span> (<code>#/cuaderno</code>) en la navegación móvil o a <span class="ruta">Informes y Doc → Cuaderno Digital</span> en Piel ERP. La pantalla ofrece <strong>Exportar PDF Completo</strong>, <strong>Exportar CSV (SIGGAN)</strong> e <strong>Imprimir</strong> (que abre una vista previa con opciones de compartir o imprimir PDF; no existe envío directo a OCA desde esta pantalla). El flujo no ejecuta una validación normativa previa bloqueante antes de exportar; revisa siempre el REGA, los tratamientos y el contenido generado antes de utilizarlo.</p>
     </section>
 
-    <div class="pie-manual">Livestock Manager Premium · v4.8.7 · Guía del Usuario Oficial</div>
-  <div class="pie-manual">Livestock Manager Premium · v4.8.7 · Guía del Usuario Oficial</div>
+    <div class="pie-manual">Livestock Manager Premium · v4.10 · Guía del Usuario Oficial</div>
 </div>
 </body>
 </html>
