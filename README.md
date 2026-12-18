@@ -11,14 +11,14 @@ sincroniza desde `LIVESTOCK-MANAGER` (solo lectura) con `npm run sync`.
 - Coste: gratuita y sin límites de fincas ni animales (`FREE_MODE = false`). El nombre «PREMIUM» de la ficha designa la edición completa, no un pago.
 - Soporte técnico con IA: complemento opcional con suscripción mensual renovable; la aplicación funciona completa sin comprarlo.
 
-### Los tres paquetes de la Store (leído en Partner Center, 16 oct 2026)
+### Los tres paquetes de la Store (actualizado 18 dic 2026)
 
 En Microsoft Store hay **tres** paquetes activos, y no son tres versiones de lo
 mismo. Confundirlos es el error más fácil de cometer con este proyecto:
 
 | Paquete | Versión | Arquitectura | Qué es |
 |---|---|---|---|
-| `Livestock Manager PREMIUM_4.11.24.0.msixbundle` | 4.11.24.0 | x64 | **Esta app de escritorio** (Tauri). Va en el paquete de complemento «Activación Licencia de Soporte», en el canal de **vuelo** (subido y **publicado** el 26 oct 2026; trae los fixes de exportaciones del maestro PR #188). |
+| `Livestock Manager PREMIUM_4.11.30.0.msixbundle` | 4.11.30.0 (554) | x64 | **Esta app de escritorio** (Tauri). Publicada y validada en Microsoft Store el 18 dic 2026 (buscador offline de manuales, Cuaderno multi-finca, fix PDF DIMOE y soporte IA). |
 | `LIVESTOCK MANAGER PREMIUM.msixbundle` | 4.10.526.0 | neutral | **La PWA**, servida desde GitHub Pages y empaquetada por PWABuilder. Es lo que ve el público en el listado. |
 | `LIVESTOCK MANAGER PREMIUM.classic.appxbundle` | 4.10.525.0 | x86 | La misma PWA en la variante antigua de escritorio, para el listado público. |
 
@@ -30,18 +30,16 @@ Consecuencias prácticas:
   del 4.11.x. Por eso el Tauri se distribuye en **vuelo** y el público
   instala la PWA: son dos canales, no dos pasos del mismo listing.
 - Antes de subir un `.msixbundle` nuevo, comprobar que su versión es **mayor**
-  que 4.11.21.0; si no, Partner Center lo rechaza. El vuelo 4.11.24.0 ya la supera.
+  que `4.11.30.0` (y sincronizar los 4 ficheros de versión: `frontend/js/app-version.js`,
+  `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `src-tauri/Cargo.lock`).
 
-## Gobernanza con la Factoría (Software Factory) y Autorización de Propietario
+## Gobernanza con la Factoría (AI-GRC v2 · ADR-0006)
 
 Esta distribución de escritorio (Tauri/MSIX) forma parte de la **Sdog Farm Software Factory**:
 
-- El frontend se sincroniza desde `LIVESTOCK-MANAGER`; la gobernanza de tareas, agentes y autorización de integración de Pull Requests corresponde al repositorio Factory (`Autonomous-AI-Dev-Infrastructure`).
-- Fuentes de verdad del diseño: [Owner Authorization](https://github.com/SADOCKDOG/Autonomous-AI-Dev-Infrastructure/blob/main/docs/OWNER_AUTHORIZATION.md), [Dev Operations Intermediary](https://github.com/SADOCKDOG/Autonomous-AI-Dev-Infrastructure/blob/main/docs/security/DEV_OPERATIONS_INTERMEDIARY.md) y [especificaciones DOI](https://github.com/SADOCKDOG/Autonomous-AI-Dev-Infrastructure/tree/main/docs/specifications/doi/).
-
-> **Estado de capacidades (fase D2-C, documentación):** este cambio es exclusivamente de documentación. No constituye DOI operativo, activación de Apps, credenciales, permisos, autorización operativa del propietario ni capacidad operativa de integración.
-
-**Estado:** Owner Authorization/DOI es diseño documentado; integración del desarrollo pendiente de revisión; validación operativa pendiente. Esta PR es solo documental: no implementa ni corrige capacidades ni valida la seguridad de Console. El gap de comportamiento específico está documentado en [Console #1](https://github.com/SADOCKDOG/Console-AI-Dev-Infrastructure/pull/1).
+- El frontend se sincroniza desde `LIVESTOCK-MANAGER`; la gobernanza de tareas, agentes y autorización de integración sigue [ADR-0006](https://github.com/SADOCKDOG/Autonomous-AI-Dev-Infrastructure/blob/main/docs/decisions/ADR/ADR-0006-frontera-remota-y-gobernanza-por-riesgo.md) y [Owner Authorization](https://github.com/SADOCKDOG/Autonomous-AI-Dev-Infrastructure/blob/main/docs/OWNER_AUTHORIZATION.md).
+- **Protección activa en GitHub (`master`):** Branch Protection (`enforce_admins`, sin force-push ni borrado) y CI obligatorio (`.github/workflows/ci.yml`: `Version coherence & manual integrity` + `Tauri Rust check (Windows)`).
+- **Frontera remota de merge:** GitHub App dedicada `sdogfarm-doi-executor` (`App ID 6285631`, sin permisos de `administration`).
 
 ---
 
