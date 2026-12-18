@@ -1,0 +1,51 @@
+name: Post-merge AI-GRC Evidence
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emit-evidence:
+    name: Emit AI-GRC JSON evidence artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Collect changed files and emit AI-GRC JSON evidence
+        run: |
+          mkdir -p evidence
+          export CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo '')"
+          export DESKTOP_VERSION="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src-tauri/tauri.conf.json','utf8')).version)")"
+          node -e "
+            const fs = require('fs');
+            const changed = (process.env.CHANGED || '').split(/\r?\n/).filter(Boolean);
+            const payload = {
+              schema: 'sdogfarm.ai-grc.post-merge.v1',
+              repository: process.env.GITHUB_REPOSITORY,
+              ref: process.env.GITHUB_REF,
+              commit_sha: process.env.GITHUB_SHA,
+              actor: process.env.GITHUB_ACTOR,
+              workflow_run_id: process.env.GITHUB_RUN_ID,
+              desktop_version: process.env.DESKTOP_VERSION,
+              timestamp_utc: new Date().toISOString(),
+              changed_files_count: changed.length,
+              changed_files: changed.slice(0, 200),
+              frontend_changed: changed.some(f => f.startsWith('frontend/')),
+              tauri_changed: changed.some(f => f.startsWith('src-tauri/')),
+            };
+            fs.writeFileSync('evidence/ai-grc-evidence.json', JSON.stringify(payload, null, 2));
+            console.log(JSON.stringify(payload, null, 2));
+          "
+
+      - name: Upload AI-GRC JSON evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-grc-evidence-${{ github.sha }}
+          path: evidence/ai-grc-evidence.json
+          retention-days: 90
