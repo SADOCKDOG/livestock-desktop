@@ -619,6 +619,9 @@ const App = {
       const bi = document.getElementById('header-alerts-icon');
       if (bi && typeof Icons !== 'undefined') bi.innerHTML = Icons.campana();
     } catch (e) { /* iconos opcionales */ }
+    if (window.HeaderSearch && typeof window.HeaderSearch.init === 'function') {
+      window.HeaderSearch.init();
+    }
     this._renderAlertasBell();
   },
 
@@ -670,34 +673,10 @@ const App = {
     return (M[tab] && M[tab][sub]) || null;
   },
 
-  // Buscador global: localiza un animal por crotal / CNI / nombre y abre su ficha.
+  // Buscador global: delega en HeaderSearch (desplegable accesible + filtro finca activa).
   async _buscarGlobal() {
-    const input = document.getElementById('header-search-input');
-    if (!input) return;
-    const term = (input.value || '').trim();
-    if (!term) return;
-    input.blur();
-    try {
-      if (!window.db) return;
-      const animales = await window.db.getAll('animales').catch(() => []);
-      const t = term.toLowerCase();
-      const matches = (animales || []).filter(a =>
-        (a.numero_identificacion && String(a.numero_identificacion).toLowerCase().includes(t)) ||
-        (a.crotal && String(a.crotal).toLowerCase().includes(t)) ||
-        (a.cni && String(a.cni).toLowerCase().includes(t)) ||
-        (a.nombre && String(a.nombre).toLowerCase().includes(t))
-      );
-      if (matches.length === 1) {
-        window.location.hash = '#/animal?id=' + matches[0].id;
-        input.value = '';
-      } else if (matches.length > 1) {
-        App.toast('Varios animales coinciden con «' + term + '». Afina el crotal.');
-        window.location.hash = '#/ganaderia?tab=animales';
-      } else {
-        App.toast('Sin coincidencias para «' + term + '».');
-      }
-    } catch (e) {
-      console.warn('[buscarGlobal]', e);
+    if (window.HeaderSearch && typeof window.HeaderSearch.confirmar === 'function') {
+      return window.HeaderSearch.confirmar();
     }
   },
 
